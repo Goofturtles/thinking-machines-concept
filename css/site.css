@@ -684,3 +684,14 @@ html.js.in-site:not(.failed) .site-foot .note.df-pale { color: var(--s-paper); }
 html.js.in-site:not(.failed) .site-foot.bl-foot .note { background: transparent; }
 html.js.in-site:not(.failed) .site-foot.bl-foot .note > span + span { color: currentColor; }
 @media (forced-colors: active) { .js:not(.failed) .field.bl-on > .dome { top: 0; bottom: 0; } }
+
+/* ---------- any device (26 Nov) ---------- */
+/* an upright tablet (761 to 1079 px wide) has no room for the reel's tiles beside its names: there they lay over the
+   name in front. Without them, as on a phone, the reel stands alone. */
+@media (min-width: 761px) and (max-width: 1079px) { .js:not(.failed) .s-who .card { display: none; } }
+/* a phone held sideways is too short for the page (the name, the statement and the reel cannot stand whole in it):
+   it asks for the turn, and the notice stays in view */
+@media (orientation: landscape) and (max-height: 480px) and (pointer: coarse) {
+  body::after { content: "Please turn your phone upright.\A\A An unofficial concept by Arjun Sharma.\A Not affiliated with Thinking Machines Lab."; white-space: pre-line; position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; text-align: center; padding: 24px; background: #efece5; color: #16130f; font: 400 17px/1.5 Geist, system-ui, sans-serif; }
+  html.night body::after { background: #0e0d0c; color: #f1ece4; }
+}
