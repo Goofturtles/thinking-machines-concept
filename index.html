@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thinking Machines · an unofficial concept</title>
+<meta name="description" content="An unofficial landing page concept for Thinking Machines Lab: three machines that write the lab's tagline in ink, in a room that keeps your time of day.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Thinking Machines · an unofficial concept">
+<meta property="og:description" content="Three machines that write the lab's tagline in ink, in a room that keeps your time of day. An unofficial concept by Arjun Sharma.">
+<meta property="og:image" content="assets/poster.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1200">
+<meta property="og:image:alt" content="Three small computers in yellow, red and azure on an oak bench. Their screens read: The future worth building is human.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23EF402C'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/Archivo-latin.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/ChakraPetch-Medium-latin.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/SourceSerif4-latin.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/wake.jpg" as="image" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/night.css">
+<!-- With scripts on, the room is shown asleep while the live scene loads. Without them the page below is an ordinary one. -->
+<script>document.documentElement.className = 'js loading night';</script>
+</head>
+<body>
+<a class="skip" href="#thinking-machines">Skip the scene</a>
+
+<header class="nav">
+  <a class="wordmark" href="#hero">Thinking Machines</a>
+  <!-- where the story is: the chapter's name, and the menu's button, a ring that fills with ink as the story goes on
+       (src/bars.js sets --stop and --p) -->
+  <p class="now-name" aria-hidden="true"><span style="--i:0">Tagline</span><span style="--i:1">Mission</span><span style="--i:2">Science</span><span style="--i:3">Everyone</span><span style="--i:4">Foundations</span><span style="--i:5">Learning</span><span style="--i:6">Join</span></p>
+  <button type="button" class="menu-toggle" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false">
+    <span class="ring-wrap" aria-hidden="true"><svg class="ring" viewBox="0 0 32 32"><circle class="ring-track" cx="16" cy="16" r="15" pathLength="1"/><circle class="ring-ink" cx="16" cy="16" r="15" pathLength="1"/></svg><span class="burger"><i></i><i></i></span></span>
+    <span class="menu-word">Menu</span>
+  </button>
+  <!-- the menu: a sheet of the lab's paper folded in five, one panel to a section, that unfolds out of the button's
+       side of the window one fold after another, and folds back into it (src/bars.js) -->
+  <dialog class="menu" aria-label="Menu">
+    <div class="menu-top">
+      <a class="wordmark" href="#hero">Thinking Machines</a>
+      <button type="button" class="menu-toggle menu-close" aria-label="Close the menu" autofocus>
+        <span class="ring-wrap" aria-hidden="true"><svg class="ring" viewBox="0 0 32 32"><circle class="ring-track" cx="16" cy="16" r="15" pathLength="1"/><circle class="ring-ink" cx="16" cy="16" r="15" pathLength="1"/></svg><span class="burger"><i></i><i></i></span></span>
+        <span class="menu-word">Close</span>
+      </button>
+    </div>
+    <nav aria-label="Sections" class="sheet">
+      <a class="panel" href="#science"><span class="panel-name">Science</span><span class="panel-note">Science is better when shared</span></a>
+      <a class="panel" href="#everyone"><span class="panel-name">Everyone</span><span class="panel-note">AI that works for everyone</span></a>
+      <a class="panel" href="#foundations"><span class="panel-name">Foundations</span><span class="panel-note">Solid foundations matter</span></a>
+      <a class="panel" href="#learning"><span class="panel-name">Learning</span><span class="panel-note">Learning by doing</span></a>
+      <a class="panel" href="#join-us"><span class="panel-name">Join</span><span class="panel-note">Join us</span></a>
+    </nav>
+    <div class="menu-base">
+      <div class="menu-chapters">
+        <p class="menu-label">Chapters</p>
+        <ol class="rail" aria-label="Chapters">
+          <li><a href="#hero" aria-current="step">Tagline</a></li>
+          <li><a href="#thinking-machines">Mission</a></li>
+          <li><a href="#science">Science</a></li>
+          <li><a href="#everyone">Everyone</a></li>
+          <li><a href="#foundations">Foundations</a></li>
+          <li><a href="#learning">Learning</a></li>
+          <li><a href="#join-us">Join</a></li>
+        </ol>
+      </div>
+      <div class="menu-foot">
+        <p>An unofficial concept by Arjun Sharma. Not affiliated with Thinking Machines Lab.</p>
+        <p class="menu-credit">Photograph: MART PRODUCTION on Pexels.</p>
+        <p class="menu-hour"></p>
+      </div>
+    </div>
+  </dialog>
+</header>
+<script>
+// The bar's names, each set in a window of its own line, with a twin waiting under it, so that it can rise into place
+// and roll over as one piece (main.css: .roll). Done here, before the page is first drawn and before main.js copies
+// the bar. A link keeps its name as its label (a menu panel's link, its section's name); the buttons carry their own.
+(function () {
+  var names = document.querySelectorAll('.nav .wordmark, .nav .panel-name, .nav .menu-word');
+  for (var k = 0; k < names.length; k++) {
+    var el = names[k], text = el.textContent.replace(/\s+/g, ' ').trim(), roll = document.createElement('span'), word = document.createElement('span');
+    roll.className = 'roll';
+    roll.setAttribute('aria-hidden', 'true');
+    word.textContent = text;
+    word.setAttribute('data-l', text);
+    roll.appendChild(word);
+    var link = el.tagName === 'A' ? el : el.classList.contains('panel-name') ? el.closest('a') : null;
+    if (link) link.setAttribute('aria-label', text);
+    el.textContent = '';
+    el.appendChild(roll);
+  }
+})();
+</script>
+
+<main>
+  <section class="stage" id="hero" aria-labelledby="tagline">
+    <div class="pin" id="pin">
+      <picture><source srcset="assets/poster-night.jpg" media="(prefers-color-scheme: dark)" width="1920" height="1200"><img class="poster" id="poster" src="assets/poster.jpg" width="1920" height="1200" loading="lazy"
+           alt="Three small computers in yellow, red and azure on an oak bench. Their screens read: The future worth building is human."></picture>
+      <!-- While the scene loads: the same room at night, from where the camera starts. Each tube's warm-up line
+           grows as the loading goes; when it is done the live scene takes this picture's place, lines and all. -->
+      <div class="wake" aria-hidden="true">
+        <div class="wake-frame">
+          <img src="assets/wake.jpg" alt="" width="1800" height="2400">
+          <i class="wake-lamp" style="left:35.623%;top:59.156%"></i>
+          <i class="wake-lamp" style="left:54.789%;top:57.964%"></i>
+          <i class="wake-lamp" style="left:77.462%;top:57.004%"></i>
+          <i class="wake-line" style="left:28.442%;top:52.312%;width:13.152%"><b></b></i>
+          <i class="wake-line" style="left:46.617%;top:50.077%;width:15.002%"><b></b></i>
+          <i class="wake-line" style="left:68.325%;top:47.874%;width:17.275%"><b></b></i>
+        </div>
+      </div>
+      <canvas id="lab" aria-hidden="true"></canvas>
+      <!-- In a narrow window the room has the upper half and its words the lower, on this sheet of the page's
+           paper. It draws back as the camera goes into the screen, whose page then has the whole window. -->
+      <div class="under" aria-hidden="true"></div>
+
+      <h1 class="tagline" id="tagline">The future worth building is human.</h1>
+
+      <div class="chapters">
+        <!-- part one: the room -->
+        <article class="chapter is-on" data-name="hero">
+          <p class="tagline-small" aria-hidden="true"><span class="ln"><span>The future worth</span></span><span class="ln" style="--i:1"><span>building is human.</span></span></p>
+          <p class="say"><span class="ln" style="--i:2"><span>Inkling comes in three sizes.</span></span> <span class="ln" style="--i:3"><span>The ink is <em>yours</em> to stir.</span></span></p>
+          <p class="touch"><span class="ln" style="--i:4"><span>Turn a knob. Press a lamp. Drag in the ink.</span></span></p>
+        </article>
+        <!-- part two: the camera goes into the largest machine's screen, and these are set over its page: why the lab exists, then its three aims.
+             (The links to these chapters point here; story.js moves each id to its place along the scroll.) -->
+        <article class="chapter wide" id="why" data-name="why">
+          <h2><span class="ln"><span>Why this lab exists</span></span></h2>
+          <div class="deck">
+            <p class="more"><span class="ln" style="--i:1"><span>The science lags behind what these</span></span> <span class="ln" style="--i:2"><span>systems can do, and the know-how</span></span> <span class="ln" style="--i:3"><span>sits in a few labs. Three aims follow.</span></span></p>
+          </div>
+        </article>
+        <article class="chapter aim wide" id="understood" data-name="understood">
+          <p class="no"><span class="ln"><span>Aim one of three</span></span></p>
+          <h2><span class="ln" style="--i:1"><span>Understood</span></span></h2>
+          <div class="deck">
+            <p class="more"><span class="ln" style="--i:2"><span>The science of these models trails</span></span> <span class="ln" style="--i:3"><span>what they can do. The lab publishes so</span></span> <span class="ln" style="--i:4"><span>that more people can follow the work.</span></span></p>
+            <p class="touch"><span class="ln" style="--i:5"><span><button type="button" class="act" data-do="assemble">Put it back together</button></span></span></p>
+          </div>
+        </article>
+        <article class="chapter aim wide" id="customizable" data-name="customizable">
+          <p class="no"><span class="ln"><span>Aim two of three</span></span></p>
+          <h2><span class="ln" style="--i:1"><span>Customizable</span></span></h2>
+          <div class="deck">
+          <p class="more"><span class="ln" style="--i:2"><span>Knowing how to train these systems</span></span> <span class="ln" style="--i:3"><span>sits inside a few labs. Tinker hands the</span></span> <span class="ln" style="--i:4"><span>loop to anyone with data and a goal.</span></span></p>
+          <p class="touch"><span class="ln" style="--i:5"><span>The next case is yours. Pick its colour.</span></span></p>
+          <!-- the lab's four colours: the same thing the machine's knobs do, for a finger or a keyboard -->
+          <p class="swatches" role="group" aria-label="Colour of Inkling 2 Small" data-machine="1">
+            <button type="button" data-shade="0" aria-pressed="true" style="--c:#EF402C"><span class="quiet">Red</span></button>
+            <button type="button" data-shade="1" aria-pressed="false" style="--c:#0E9972"><span class="quiet">Emerald</span></button>
+            <button type="button" data-shade="2" aria-pressed="false" style="--c:#0387E7"><span class="quiet">Azure</span></button>
+            <button type="button" data-shade="3" aria-pressed="false" style="--c:#FFCE52"><span class="quiet">Yellow</span></button>
+          </p>
+          </div>
+        </article>
+        <article class="chapter aim wide" id="capable" data-name="capable">
+          <p class="no"><span class="ln"><span>Aim three of three</span></span></p>
+          <h2><span class="ln" style="--i:1"><span>Capable</span></span></h2>
+          <div class="deck">
+            <p class="more"><span class="ln" style="--i:2"><span>None of it matters without strong</span></span> <span class="ln" style="--i:3"><span>models. Inkling is built at the frontier.</span></span></p>
+            <p class="touch"><span class="ln" style="--i:4"><span>Made on this line, tested on this bench.</span></span></p>
+          </div>
+        </article>
+      </div>
+
+      <!-- the same controls as the knobs and lamps, for keyboards: unseen until one has the focus -->
+      <ul class="models" aria-label="Controls on the machines">
+        <li><button type="button" data-do="page" data-machine="0">Next page on Inkling 2 Mini, 3.4B active parameters</button></li>
+        <li><button type="button" data-do="page" data-machine="1">Next page on Inkling 2 Small, 17B active parameters</button></li>
+        <li><button type="button" data-do="page" data-machine="2">Next page on Inkling, 41B active parameters</button></li>
+        <li><button type="button" data-do="lamp" data-machine="0">Switch Inkling 2 Mini off or on</button></li>
+        <li><button type="button" data-do="lamp" data-machine="1">Switch Inkling 2 Small off or on</button></li>
+        <li><button type="button" data-do="lamp" data-machine="2">Switch Inkling off or on</button></li>
+        <li><button type="button" data-do="knock" data-machine="2">Knock on Inkling's case</button></li>
+        <li><button type="button" data-do="ink">Let a drop of ink fall on every lit screen</button></li>
+        <li><button type="button" data-do="hour">Move the room's light one hour on</button></li>
+      </ul>
+      <p class="quiet" id="status" role="status"></p>
+
+      <div class="foot">
+        <p class="note"><span>An unofficial concept by Arjun Sharma.</span> <span>Not affiliated with Thinking Machines Lab.</span></p>
+        <p class="stopped" id="stopped" role="alert" hidden>The live scene stopped. <a href="">Reload the page</a> to bring it back.</p>
+        <p class="now"><span id="hint" class="hint" aria-hidden="true"></span><span id="clock" class="clock"></span><span class="wake-read" aria-hidden="true">Warming the tubes <b id="wake-count">0</b></span></p>
+      </div>
+      <span class="tip" id="tip" aria-hidden="true"></span>
+    </div>
+    <!-- Inside the middle machine's screen: Thinking Machines' own words, exactly as on thinkingmachines.ai (their
+         italics and links). It lies over the screen's page (paper and live ink) in the pinned scene; its colour
+         chapters cover it. src/site.js sets it in motion; without scripts it is an ordinary page, in order. -->
+    <div class="site" id="site">
+      <section class="s-hero" id="thinking-machines" data-chapter="Mission">
+        <div class="pin-box">
+          <!-- the page's own printed words, set again in the same place, so the screen can hand them over (aria-hidden) -->
+          <p class="handoff" aria-hidden="true"><span class="ho-line"><span>worth</span></span><span class="ho-line"><span>building</span></span><span class="ho-foot">17B active parameters</span></p>
+          <h2 class="wordmark-big" aria-label="Thinking Machines"><span class="wm-line" aria-hidden="true">Thinking</span><span class="wm-line" aria-hidden="true">Machines</span></h2>
+          <!-- the site's index: every section has a row like this one, its number, its name, a hairline to the edge -->
+          <div class="ix ix-hero" aria-hidden="true"><span class="ix-n">(01)</span><span class="ix-name">Mission</span><i class="ix-rule"><i></i></i><span class="ix-end">Thinking Machines Lab</span></div>
+          <p class="statement">Thinking Machines Lab is an artificial intelligence research and product company. We’re building a future where everyone has access to the knowledge and tools to make AI work for their unique needs and goals.</p>
+          <div class="cue" aria-hidden="true"><span>Scroll</span><i><i></i></i></div>
+        </div>
+      </section>
+
+      <section class="s-gaps" data-chapter="Mission">
+        <div class="ix" aria-hidden="true"><span class="ix-n">(01)</span><span class="ix-name">Mission</span><i class="ix-rule"><i></i></i><span class="ix-end">The gaps</span></div>
+        <p class="soak">While AI capabilities have advanced dramatically, key gaps remain. The scientific community’s understanding of frontier AI systems lags behind rapidly advancing capabilities. Knowledge of how these systems are trained is concentrated within the top research labs, limiting both the public discourse on AI and people’s abilities to use AI effectively. And, despite their potential, these systems remain difficult for people to customize to their specific needs and values. To bridge the gaps, we’re building Thinking Machines Lab to make AI systems more widely understood, customizable, and generally capable.</p>
+      </section>
+
+      <section class="s-who" data-chapter="Mission">
+        <div class="pin-box">
+          <div class="ix" aria-hidden="true"><span class="ix-n">(01)</span><span class="ix-name">Mission</span><i class="ix-rule"><i></i></i><span class="ix-end">Who we are</span></div>
+          <p class="who">We are scientists, engineers, and builders who’ve created some of the most widely used AI products, including <a href="https://chatgpt.com" data-card="0">ChatGPT</a> and <a href="https://character.ai/" data-card="1">Character.ai</a>, open-weights models like <a href="https://mistral.ai/" data-card="2">Mistral</a>, as well as popular open source projects like <a href="https://pytorch.org/" data-card="3">PyTorch</a>, <a href="https://github.com/openai/gym" data-card="4">OpenAI Gym</a>, <a href="https://github.com/facebookresearch/fairseq" data-card="5">Fairseq</a>, and <a href="https://github.com/facebookresearch/segment-anything" data-card="6">Segment Anything</a>.</p>
+          <div class="orbit" aria-hidden="true">
+            <span class="card k-product" tabindex="-1"><b>ChatGPT</b><i>Product</i></span>
+            <span class="card k-product" tabindex="-1"><b>Character.ai</b><i>Product</i></span>
+            <span class="card k-weights" tabindex="-1"><b>Mistral</b><i>Open weights</i></span>
+            <span class="card k-source" tabindex="-1"><b>PyTorch</b><i>Open source</i></span>
+            <span class="card k-source" tabindex="-1"><b>OpenAI Gym</b><i>Open source</i></span>
+            <span class="card k-source" tabindex="-1"><b>Fairseq</b><i>Open source</i></span>
+            <span class="card k-source" tabindex="-1"><b>Segment Anything</b><i>Open source</i></span>
+          </div>
+          <p class="deck-n" aria-hidden="true"><span class="dn-k">N°</span><b>01</b><span class="dn-of">/ 07</span><span class="dn-key"><i class="k-product"></i>Products <i class="k-weights"></i>Open weights <i class="k-source"></i>Open source</span></p>
+        </div>
+      </section>
+
+      <!-- between the mission and the chapters: their four headings, running across the page (aria-hidden) -->
+      <div class="s-band" aria-hidden="true">
+        <div class="band-row" data-dir="-1"><div class="mq-track"><span>Science is better when shared<sup>(02)</sup></span><span>AI that works for everyone<sup>(03)</sup></span><span>Solid foundations matter<sup>(04)</sup></span><span>Learning by doing<sup>(05)</sup></span><span>Science is better when shared<sup>(02)</sup></span><span>AI that works for everyone<sup>(03)</sup></span><span>Solid foundations matter<sup>(04)</sup></span><span>Learning by doing<sup>(05)</sup></span></div></div>
+        <div class="band-row band-fill" data-dir="1"><div class="mq-track"><span>Learning by doing<sup>(05)</sup></span><span>Solid foundations matter<sup>(04)</sup></span><span>AI that works for everyone<sup>(03)</sup></span><span>Science is better when shared<sup>(02)</sup></span><span>Learning by doing<sup>(05)</sup></span><span>Solid foundations matter<sup>(04)</sup></span><span>AI that works for everyone<sup>(03)</sup></span><span>Science is better when shared<sup>(02)</sup></span></div></div>
+      </div>
+
+      <!-- between the mission and the chapters: a photograph of ink that comes up from a card to the whole window (aria-hidden) -->
+      <div class="s-zoom" aria-hidden="true"><div class="zoom-pin"><div class="zoom-frame"><img src="https://images.pexels.com/photos/7577901/pexels-photo-7577901.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=2400" alt="" width="3624" height="2039" decoding="async"></div><span class="zoom-cap">Red ink in water</span></div></div>
+
+      <section class="s-chapter c-red" id="science" data-chapter="Science">
+        <div class="title">
+          <div class="ix" aria-hidden="true"><span class="ix-n">(02)</span><span class="ix-name">Science</span><i class="ix-rule"><i></i></i><span class="ix-end">02 / 06</span></div>
+          <span class="numeral" aria-hidden="true" data-speed="0.72">02</span>
+          <h2 class="caps"><span class="cl"><span>Science is</span></span> <span class="cl"><span>better when</span></span> <span class="cl"><span>shared</span></span></h2>
+        </div>
+        <div class="field"><div class="dome" aria-hidden="true"></div>
+          <div class="field-pin">
+            <div class="ix" aria-hidden="true"><span class="ix-n">(02)</span><span class="ix-name">Science</span><i class="ix-rule"><i></i></i><span class="ix-end"><b class="ix-k">01</b> / 04</span></div>
+            <p class="one-by-one"><span class="sn"><em>Scientific progress is a collective effort.</em></span> <span class="sn">We believe that we’ll most effectively advance humanity’s understanding of AI by collaborating with the wider community of researchers and builders.</span> <span class="sn">We plan to frequently publish technical blog posts, papers, and code.</span> <span class="sn">We think sharing our work will not only benefit the public, but also improve our own research culture.</span></p>
+            <i class="drop-slot" data-form="split" aria-hidden="true"></i>
+            <div class="mq" aria-hidden="true" data-dir="-1"><div class="mq-track"><span>Science is better when shared</span><span>Science is better when shared</span><span>Science is better when shared</span><span>Science is better when shared</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="s-chapter c-amber" id="everyone" data-chapter="Everyone">
+        <div class="title">
+          <div class="ix" aria-hidden="true"><span class="ix-n">(03)</span><span class="ix-name">Everyone</span><i class="ix-rule"><i></i></i><span class="ix-end">03 / 06</span></div>
+          <span class="numeral" aria-hidden="true" data-speed="0.72">03</span>
+          <h2 class="caps"><span class="cl"><span>AI that works</span></span> <span class="cl"><span>for everyone</span></span></h2>
+        </div>
+        <div class="field"><div class="dome" aria-hidden="true"></div>
+          <div class="field-pin pair">
+            <div class="ix" aria-hidden="true"><span class="ix-n">(03)</span><span class="ix-name">Everyone</span><i class="ix-rule"><i></i></i><span class="ix-end"><b class="ix-m">(i)</b> <b class="ix-m">(ii)</b></span></div>
+            <p><span class="pk" aria-hidden="true">(i)</span><em>Emphasis on human-AI collaboration.</em> Instead of focusing solely on making fully autonomous AI systems, we are excited to build multimodal systems that work with people collaboratively.</p>
+            <p><span class="pk" aria-hidden="true">(ii)</span><em>More flexible, adaptable, and personalized AI systems.</em> We see enormous potential for AI to help in every field of work. While current systems excel at programming and mathematics, we’re building AI that can adapt to the full spectrum of human expertise and enable a broader spectrum of applications.</p>
+            <i class="drop-slot" data-form="merge" aria-hidden="true"></i>
+            <div class="mq" aria-hidden="true" data-dir="1"><div class="mq-track"><span>AI that works for everyone</span><span>AI that works for everyone</span><span>AI that works for everyone</span><span>AI that works for everyone</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="s-chapter c-azure" id="foundations" data-chapter="Foundations">
+        <div class="title">
+          <div class="ix" aria-hidden="true"><span class="ix-n">(04)</span><span class="ix-name">Foundations</span><i class="ix-rule"><i></i></i><span class="ix-end">04 / 06</span></div>
+          <span class="numeral" aria-hidden="true" data-speed="0.72">04</span>
+          <h2 class="caps"><span class="cl"><span>Solid</span></span> <span class="cl"><span>foundations</span></span> <span class="cl"><span>matter</span></span></h2>
+        </div>
+        <div class="field"><div class="dome" aria-hidden="true"></div>
+          <div class="field-pin stack">
+            <div class="ix" aria-hidden="true"><span class="ix-n">(04)</span><span class="ix-name">Foundations</span><i class="ix-rule"><i></i></i><span class="ix-end"><b class="ix-m">01</b> <b class="ix-m">02</b> <b class="ix-m">03</b></span></div>
+            <div class="stack-text">
+              <p><em>Model intelligence as the cornerstone.</em> In addition to our emphasis on human-AI collaboration and customization, model intelligence is crucial and we are building models at the frontier of capabilities in domains like science and programming. Ultimately, the most advanced models will unlock the most transformative applications and benefits, such as enabling novel scientific discoveries and engineering breakthroughs.</p>
+              <p><em>Infrastructure quality as a top priority.</em> Research productivity is paramount and heavily depends on the reliability, efficiency, and ease of use of infrastructure. We aim to build things correctly for the long haul, to maximize both productivity and security, rather than taking shortcuts.</p>
+              <p><em>Advanced multimodal capabilities.</em> We see multimodality as critical to enabling more natural and efficient communication, preserving more information, better capturing intent, and supporting deeper integration into real-world environments.</p>
+            </div>
+            <i class="drop-slot" data-form="stack" aria-hidden="true"></i>
+            <div class="mq" aria-hidden="true" data-dir="-1"><div class="mq-track"><span>Solid foundations matter</span><span>Solid foundations matter</span><span>Solid foundations matter</span><span>Solid foundations matter</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="s-chapter c-paper" id="learning" data-chapter="Learning">
+        <div class="title">
+          <div class="ix" aria-hidden="true"><span class="ix-n">(05)</span><span class="ix-name">Learning</span><i class="ix-rule"><i></i></i><span class="ix-end">05 / 06</span></div>
+          <span class="numeral" aria-hidden="true" data-speed="0.72">05</span>
+          <h2 class="caps"><span class="cl"><span>Learning</span></span> <span class="cl"><span>by doing</span></span></h2>
+        </div>
+        <div class="hang">
+          <p><em>Research and product co-design.</em> Products enable iterative learning through deployment, while great products and research strengthen each other. Products keep us grounded in reality and guide us to solve the most impactful problems.</p>
+          <p><em>Empirical and iterative approach to AI safety.</em> The most effective safety measures come from a combination of proactive research and careful real-world testing. We plan to contribute to AI safety by <span class="nums"><span class="nm"><span class="num">(1)</span> maintaining a high safety bar—preventing misuse of our released models while maximizing users’ freedom,</span> <span class="nm"><span class="num">(2)</span> sharing best practices and recipes for how to build safe AI systems with the industry, and</span> <span class="nm"><span class="num">(3)</span> accelerating external research on alignment by sharing code, datasets, and model specs.</span></span> We believe that methods developed for present day systems, such as effective red-teaming and post-deployment monitoring, provide valuable insights that will extend to future, more capable systems.</p>
+          <p><em>Measure what truly matters.</em> We’ll focus on understanding how our systems create genuine value in the real world. The most important breakthroughs often come from rethinking our objectives, not just optimizing existing metrics.</p>
+          <i class="drop-slot" data-form="orbit" aria-hidden="true"></i>
+        </div>
+      </section>
+
+      <section class="s-chapter c-ink" id="join-us" data-chapter="Join">
+        <div class="field"><div class="dome" aria-hidden="true"></div>
+          <div class="field-pin join">
+            <div class="ix" aria-hidden="true"><span class="ix-n">(06)</span><span class="ix-name">Join</span><i class="ix-rule"><i></i></i><span class="ix-end">06 / 06</span></div>
+            <h2 class="caps"><span class="cl"><span>Join us</span></span></h2>
+            <p>We’re building AI systems that push technical boundaries while delivering real value to as many people as possible. Our team combines rigorous engineering with creative exploration, and we’re looking for collaborators to help shape this vision.</p>
+            <p>Follow us on X at <a href="https://x.com/thinkymachines">@thinkymachines</a> for updates or see our open roles.</p>
+            <p class="roles"><a class="big-link" href="https://jobs.ashbyhq.com/ThinkingMachines"><span class="bl-t">See open roles</span><svg class="bl-arrow" aria-hidden="true" viewBox="0 0 40 40" focusable="false"><path d="M9 31 L31 9 M13 9 H31 V27" fill="none" stroke="currentColor" stroke-width="3.2"/></svg></a></p>
+          </div>
+        </div>
+      </section>
+      <div class="s-out" aria-hidden="true"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="credits">
+  <p>An unofficial concept by Arjun Sharma. Not affiliated with Thinking Machines Lab.</p>
+  <p>Set in Instrument Serif, Geist and Geist Mono, with Archivo and Chakra Petch in the room (SIL Open Font License).</p>
+</footer>
+
+<script>
+// The loader. It runs before the scene's own code has even arrived, and that code reports to it through __wake.set().
+// What is shown never runs ahead of the real loading, never jumps, and takes at least a second and a bit, so the
+// three lines are always seen to grow, each starting before the one before it has finished.
+// If the scene's code never arrives, or nothing at all has happened for a long while, the page falls back to its
+// plain form (the finished still and every chapter as ordinary text) instead of waiting for ever.
+(function () {
+  var root = document.documentElement, real = 0.03, shown = 0, began = performance.now(), last = began, moved = began;
+  var hold = +(/[?&]hold=([\d.]+)/.exec(location.search) || [0, 1])[1];      // ?hold=0.6 stops the loader there, for looking at it
+  var lines = document.querySelectorAll('.wake-line b'), lamps = document.querySelectorAll('.wake-lamp'), count = document.getElementById('wake-count');
+  var wake = window.__wake = {
+    done: false, failed: false,
+    set: function (p) { if (p > real) { real = p; moved = performance.now(); } },
+    night: function () {
+      var d = new Date(), t = /[?&]t=(\d{1,2}):(\d{2})/.exec(location.search), R = Math.PI / 180;
+      if (t) d.setHours(+t[1] % 24, +t[2] % 60, 0, 0);
+      var y = d.getFullYear(), jan = new Date(y, 0, 1).getTimezoneOffset(), jul = new Date(y, 6, 1).getTimezoneOffset();
+      var lat = (jan < jul ? -38 : 38) * R, east = -Math.max(jan, jul) / 4;
+      var day = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5;
+      var tilt = -23.44 * Math.cos(2 * Math.PI * (day + 10) / 365) * R, turn = (d.getUTCHours() + d.getUTCMinutes() / 60 + east / 15 - 12) * 15 * R;
+      return Math.asin(Math.sin(lat) * Math.sin(tilt) + Math.cos(lat) * Math.cos(tilt) * Math.cos(turn)) / R < 1;
+    },
+    fail: function () {
+      if (wake.failed) return;
+      wake.failed = true;
+      root.classList.add('failed');
+      root.classList.remove('loading', 'live', 'opening', 'away', 'inside', 'beyond');
+      // the plain page keeps the visitor's hour, as the room does: night once the sun is under about a degree for the
+      // device's clock and time zone (src/sky.js has the full rule; ?t=HH:MM holds the clock), and then the night's still
+      var night = wake.night(), poster = document.getElementById('poster'), dark = poster && poster.parentNode.querySelector('source');
+      root.classList.toggle('night', night);
+      if (dark) dark.parentNode.removeChild(dark);      // (the system's dark setting stands in for the hour only with no scripts at all)
+      if (poster) poster.src = night ? 'assets/poster-night.jpg' : 'assets/poster.jpg';
+      var stage = document.getElementById('hero'), status = document.getElementById('status');
+      if (stage) stage.style.height = '';
+      if (status) status.textContent = '';
+      var marks = document.querySelectorAll('.mark[id]');      // the chapter links go to the captions again, which are now ordinary text down the page
+      for (var i = 0; i < marks.length; i++) {
+        var caption = document.querySelector('.chapter[data-name="' + marks[i].getAttribute('data-name') + '"]');
+        if (caption) { caption.id = marks[i].id; marks[i].removeAttribute('id'); }
+      }
+    }
+  };
+  // The still lies exactly where the live picture's first frame will be: as wide as the window and centred on the
+  // camera's own axis, a tenth lower in a tall picture, and smaller where the window is so short that the machines
+  // would otherwise stand under the navigation or on the foot of the picture. It is the rule measure() in story.js
+  // places the live picture by (REACH and REACH_DOWN: how far above and below the picture's middle the machines
+  // reach, in the 1440-wide picture the scene is composed in). tools/wake_check.js proves the two agree.
+  var frame = document.querySelector('.wake-frame'), bar = document.querySelector('.nav'), REACH = 222.26, REACH_DOWN = 304.72;
+  function fit() {
+    var box = frame.parentNode.getBoundingClientRect(), W = box.width, H = box.height;      // (to the fraction of a pixel: half of an odd window height is not a whole number)
+    if (!W || !H) return;
+    var pad = Math.min(32, Math.max(12, 0.022 * W)), low = W / H < 1.2 ? 0.1 * H : 0;
+    var wide = Math.max(0.2 * W, 1440 * Math.min(W / 1440, (H / 2 + low - bar.offsetTop - bar.offsetHeight - pad * 0.5 - 6) / REACH, (H / 2 - low - 10) / REACH_DOWN));
+    frame.style.width = wide.toFixed(2) + 'px';
+    frame.style.left = ((W - wide) / 2).toFixed(2) + 'px';
+    frame.style.top = (H / 2 + low).toFixed(2) + 'px';
+    frame.style.setProperty('--u', (wide / 100).toFixed(3) + 'px');      // a hundredth of the still's width: its lines are drawn in these
+  }
+  fit();
+  addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);      // (the navigation's height is its type's)
+  document.addEventListener('visibilitychange', function () { moved = performance.now(); });      // time spent in a background tab is not silence
+  addEventListener('error', function (ev) { if (!wake.done && /\/(src|vendor)\//.test(ev.filename || '')) wake.fail(); });      // the scene's own code could not be put together: do not wait for it
+  function tick(now) {
+    if (wake.failed) return;
+    if (!wake.done && real < 1 && hold >= 1 && now - moved > 45000) { wake.fail(); return; }     // three quarters of a minute with no news of the load
+    var dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    var goal = Math.min(real, hold, (now - began) / 1300);
+    shown += (goal - shown) * Math.min(1, dt * 6);
+    if (real >= 1 && hold >= 1 && shown > 0.993) shown = 1;
+    for (var k = 0; k < lines.length; k++) {
+      var p = Math.min(1, Math.max(0, shown * 2 - k * 0.5));            // each line takes half the loading, and they overlap
+      lines[k].style.transform = 'scaleX(' + (p * p * (3 - 2 * p)).toFixed(4) + ')';
+      lamps[k].style.opacity = p > 0.02 ? 1 : 0.3;
+    }
+    count.textContent = Math.round(shown * 100);
+    if (shown >= 1) { wake.done = true; return; }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+<script type="module" src="src/bars.js"></script>
+<script type="module" src="src/main.js" onerror="window.__wake && window.__wake.fail()"></script>
+</body>
+</html>

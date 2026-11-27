@@ -1,0 +1,297 @@
+/* ============================================================================================================
+   NIGHT inside the screen (the night look's spec gives every value and why). Loaded after css/site.css. Changes no
+   word. It keys on classes main.js sets on the root:
+     html.night        the room's own hour (main.js theme(), at the middle of its 0.6 s ease)
+     html.dusk         the hour is night, or on its way to or from it (main.js --dark above 0)
+     html.night-in     the page under the site is night: the night's dome has risen over the whole window (f 0.955),
+                       until Join's field has covered the window on the way out; set from the first frame of a change
+                       of hour, so all that follows --dark follows it the whole way
+     html.night-wipe   the dome is crossing the window on the way in (the bar is pale; its dark copy, cut to the white
+                       part of the page, is drawn over it there)
+     html.rw           the room is in the window: its own words each take the ink that reads on the picture behind them
+                       (main.js roomWords; .rw-p on each that is pale)
+     html.pulling      the camera's first stretch back out of the screen, f 2 to 2.03: the notice's night slip is wiped in
+   Every colour here is a function of main.js --dark, the room's eased darkness (0 by day, 1 at night), written every
+   frame of the room's 0.6 s change of hour: nothing snaps at the middle of it, and nothing runs on a clock of its own.
+     grounds (the page, the fields, Join, the slips and veils on them) are mixed in light by --dark, as the screen's
+       page is (materials.js), so a slip or a veil is always the page under it
+     words cross over from the day's ink to the night's, quickly (0.08 of --dark, 50 ms), at the moment their ground
+       passes the grey on which dark and pale read alike: the paper and Everyone's amber near the end of the change
+       (--nwp), Science's red, Foundations' azure and Join near its start (--nwc). So a word is never long on a ground of
+       its own lightness (under 3:1 for some 25 ms, where turning with the room at its middle held 0.1 to 0.2 s)
+     the notice, which must read in every frame, and the bar while the dome crosses the window, turn at a step there
+       instead (--nwn, --nwnc, --nwnj, --nwr: either ink about 3.9:1 on the grey it turns on, never the grey itself); the
+       titles' bright lines and the reel go by way of the pale ink, and take their colour once the page is dark enough
+       for it (--nwb, --nwa, --nwk)
+   The palette: the page and the ink are the outer page's own night pair (TM's Tinker docs #111110 / #e7e5e4 are 3
+   levels away). Each chapter keeps its hue, deep (La Boite a Slides' dark chapters, lifted one step so its dome
+   arrives). Join, the inverted chapter, inverts again: the one field of paper in the night site (--join-night). The
+   reel takes Thinking Machines' own night accent, Tinker's amber.
+   ============================================================================================================ */
+
+/* ---------- the one switch: Join at night is the one field of paper (1), so the way out is the day's own white page;
+   0 keeps it the day's black field at night (its dome then all but lost on the night page, 1.08:1). visuals.js reads
+   it too (Join's balls: black lacquer on the paper, or pale as by day). ---------- */
+:root { --join-night: 1; }
+
+/* ---------- the tokens, typed: computed once at the root and inherited as colours and numbers ---------- */
+@property --s-ink { syntax: '<color>'; inherits: true; initial-value: rgb(22, 19, 15); }
+@property --s-ink-f { syntax: '<color>'; inherits: true; initial-value: rgb(22, 19, 15); }      /* the words on Science's red and Foundations' azure */
+@property --s-red { syntax: '<color>'; inherits: true; initial-value: #EF402C; }
+@property --s-amber { syntax: '<color>'; inherits: true; initial-value: #FFCE52; }
+@property --s-azure { syntax: '<color>'; inherits: true; initial-value: #0387E7; }
+@property --s-join { syntax: '<color>'; inherits: true; initial-value: rgb(22, 19, 15); }            /* Join's field: the ink by day, the paper at night */
+@property --s-join-ink { syntax: '<color>'; inherits: true; initial-value: rgb(246, 243, 236); }     /* its words */
+@property --nd { syntax: '<number>'; inherits: true; initial-value: 0; }      /* the hour's darkness, eased */
+@property --nwp { syntax: '<number>'; inherits: true; initial-value: 0; }      /* how far the words on the paper (and on Everyone's amber) have turned pale */
+@property --nwc { syntax: '<number>'; inherits: true; initial-value: 0; }      /* how far the words on red, on azure and on Join have turned */
+@property --nwr { syntax: '<number>'; inherits: true; initial-value: 0; }      /* how far the room's notice and clock line have turned pale */
+
+:root {
+  --n-paper: rgb(14, 13, 12);          /* the night page: the screen's night paper (materials.js N_PAPER) = the outer page's */
+  --n-ink: rgb(241, 236, 228);         /* the night ink: the screen's night type (N_TYPE) = the outer page's */
+  --n-red: #520900;                    /* #EF402C's hue at HSL L 16% */
+  --n-amber: #5C2C04;                  /* burnt amber: TM's amber taken deep and warm, as Science's red goes to oxblood and azure to navy (#422800 read khaki beside them); Arjun's call 2026-11-25 */
+  --n-azure: #002F52;                  /* #0387E7's hue at L 16% */
+  --n-accent: #e8a23e;                 /* Thinking Machines' own night accent (Tinker docs): the reel's */
+  --n-accent-wash: rgba(232, 162, 62, 0.12);
+  --n-mark: rgba(66, 135, 255, 0.3);   /* selection: Tinker's night mark #4287ff4d */
+  --b-red: #EF402C; --b-amber: #FFCE52; --b-azure: #0387E7;      /* the brand's own, bright: marks and middle lines on the dark */
+  --s-pale: rgb(246, 243, 236);        /* pale at any hour: words on a world that is dark by day and by night */
+}
+html.dusk {
+  --nd: clamp(0, var(--dark, 1), 1);
+  --nwp: clamp(0, (var(--dark, 1) - 0.755) / 0.08, 1);      /* the paper passes the grey of equal contrast at --dark 0.795, Everyone's amber (#5C2C04) at about 0.783 */
+  --nwc: clamp(0, (var(--dark, 1) - 0.19) / 0.08, 1);       /* red at 0.232, azure at 0.274, Join at 0.203 */
+  --nwr: clamp(0, (var(--dark, 1) - 0.5515) * 10000, 1);    /* the room's slip, the day's paper going to the night's in the outer page's own mix, passes it at 0.552: turned there at a step (either ink is 4:1 on that grey; part-turned, the words were the slip's own grey for a frame). (A step, never a ramp: --dark comes in thousandths, so a window narrower than one of them is never stood in half-way) */
+  /* the notice, and the bar while the dome crosses the window: turned at a step where the slip or the dome under them
+     passes the grey of equal contrast (a ramp of any width passes through that grey with the words half-turned) */
+  --nwn: clamp(0, (var(--dark, 1) - 0.7895) * 10000, 1);    /* the paper (0.7955) and Everyone's amber (0.7833): either ink 3.88:1 or better at the step */
+  --nwnc: clamp(0, (var(--dark, 1) - 0.2525) * 10000, 1);   /* Science's red (0.2324) and Foundations' azure (0.2742): 3.86:1 or better */
+  --nwnj: clamp(0, (var(--dark, 1) - 0.2015) * 10000, 1);   /* Join (0.2013) */
+  --s-join: color-mix(in srgb-linear, var(--n-ink) calc(var(--nd) * var(--join-night) * 100%), rgb(22, 19, 15));
+  --s-join-ink: color-mix(in srgb, var(--n-paper) calc(var(--nwc) * var(--join-night) * 100%), rgb(246, 243, 236));
+  --s-join-ink-n: color-mix(in srgb, var(--n-paper) calc(var(--nwnj) * var(--join-night) * 100%), rgb(246, 243, 236));      /* (the notice's: site.js --foot-fg) */
+}
+html.night-in {
+  --s-ink: color-mix(in srgb, var(--n-ink) calc(var(--nwp) * 100%), rgb(22, 19, 15));                  /* every word of the site */
+  --s-ink-f: color-mix(in srgb, var(--n-ink) calc(var(--nwc) * 100%), rgb(22, 19, 15));
+  /* the notice's own words, turned at a step (site.js --foot-fg names these, the words' own tokens behind them): its slip
+     is the colour under it, so a ramp left it, for a frame or two of a change of hour, the slip's own grey */
+  --s-ink-n: color-mix(in srgb, var(--n-ink) calc(var(--nwn) * 100%), rgb(22, 19, 15));
+  --s-ink-fn: color-mix(in srgb, var(--n-ink) calc(var(--nwnc) * 100%), rgb(22, 19, 15));
+  --s-red: color-mix(in srgb-linear, var(--n-red) calc(var(--nd) * 100%), #EF402C);                     /* the fields, their slips and veils */
+  --s-amber: color-mix(in srgb-linear, var(--n-amber) calc(var(--nd) * 100%), #FFCE52);
+  --s-azure: color-mix(in srgb-linear, var(--n-azure) calc(var(--nd) * 100%), #0387E7);
+  /* the slips and veils on the page are the page under them (over site.js's sample of the day's paper) */
+  --gl-paper: color-mix(in srgb-linear, var(--n-paper) calc(var(--nd) * 100%), rgb(239, 236, 229)) !important;
+}
+html.night-in :is(.c-red, .c-azure) .field { --s-ink: var(--s-ink-f); }      /* the words on Science's red and Foundations' azure turn with their own ground */
+.c-ink { --c: var(--s-join); }                                                    /* (by day the same ink as before) */
+.js:not(.failed) .c-ink .field-pin { color: var(--s-join-ink); }
+html.night-in .s-who { --s-red: var(--b-red); --s-amber: var(--b-amber); --s-azure: var(--b-azure); }      /* (the marks under the names in the who keep the bright colours) */
+
+/* ---------- the hand-over: the copy of the screen's words in the screen's own type (mixed in light by the hour, as the
+   screen mixes it); at night each of its lines fades as it rises out of its mask, so none is ever seen half cut
+   (site.js --ho-q: how far out of its mask) ---------- */
+html.night-in.js:not(.failed) .site .handoff { color: color-mix(in srgb-linear, var(--ho-ink-night, var(--n-ink)) calc(var(--nd) * 100%), var(--ho-ink, rgb(6, 6, 6))); }
+html.dusk.js:not(.failed) .site .ho-move { opacity: calc(1 - 2.2 * var(--ho-q, 0) * var(--nd)); }      /* (and the hand-back after Join: no slice of a line left standing above its mask) */
+
+/* ---------- the gaps: the ink soaks into each line, pale on the dark ---------- */
+html.night-in.js:not(.failed) .soak .ln2 > span { background-image: linear-gradient(90deg, var(--s-ink) calc(var(--k, 0%) * 1.16 - 12%), color-mix(in srgb, var(--s-ink) calc((16 + 4 * var(--nwp)) * 1%), transparent) calc(var(--k, 0%) * 1.16 - 2%)); }
+
+/* ---------- rules: paper hairlines a step lighter than the day's ink ones, so they weigh the same on the dark ---------- */
+html.night-in.js:not(.failed) .ix-rule { background: color-mix(in srgb, currentColor calc((26 - 6 * var(--nwp)) * 1%), transparent); }
+html.night-in.js:not(.failed) .cue > i { background: color-mix(in srgb, currentColor calc((20 - 4 * var(--nwp)) * 1%), transparent); }
+html.night-in.js:not(.failed) .nm + .nm { border-top-color: color-mix(in srgb, currentColor calc((16 - 3 * var(--nwp)) * 1%), transparent); }
+
+/* ---------- who: the reel in Thinking Machines' night accent, its own colour apart from the paragraph's ---------- */
+/* (through a change of hour the reel turns with the words, pale, and takes its amber only once the page is dark enough for
+   it, --dark 0.93 on: the amber, as light as the page part-way, held 2.2:1 there for two frames) */
+html.dusk { --nwk: clamp(0, (var(--dark, 1) - 0.93) / 0.04, 1); }
+html.night-in.js:not(.failed) .wheel { color: color-mix(in srgb, var(--n-accent) calc(var(--nwk) * 100%), color-mix(in srgb, var(--n-ink) calc(var(--nwp) * 100%), rgb(22, 19, 15))); }
+/* (the faces turned away in the night's own pale, quiet as the gaps' unread words; the amber only on the face in front,
+   site.js --fo being a face's opacity, 1 in front, 0.3 a face away: amber dimmed on the dark went brown, its tags brown
+   on brown) */
+html.night-in.js:not(.failed) .wh-face { --front: clamp(0, (var(--fo, 1) - 0.3) / 0.7, 1); color: color-mix(in srgb, color-mix(in srgb, var(--n-accent) calc(var(--front) * var(--nwk) * 100%), var(--n-ink)) calc(var(--nwp) * 100%), rgb(22, 19, 15)); }
+html.night-in.js:not(.failed) .wh-eye { opacity: calc(0.55 + 0.23 * var(--nwp)); }
+html.night-in.js:not(.failed) .wh-pill { background: color-mix(in srgb, color-mix(in srgb, var(--n-accent-wash) calc(var(--front, 1) * var(--nwk) * 100%), rgba(241, 236, 228, 0.1)) calc(var(--nwp) * 100%), rgba(22, 19, 15, 0.075)); }
+html.night-in.js:not(.failed) .wh-cta { background: color-mix(in srgb, var(--n-accent) calc(var(--nwk) * 100%), color-mix(in srgb, var(--n-ink) calc(var(--nwp) * 100%), rgb(22, 19, 15))); color: color-mix(in srgb, #111110 calc(var(--nwp) * 100%), rgb(246, 243, 236)); }      /* (Tinker's filled amber button, its ink TM's night page) */
+/* (the mark under the name in front: by day a band of its colour through the descenders; pale words over bright amber
+   would be 1.3:1 there, so at night a rule of the colour just under the descenders) */
+html.night-in.js:not(.failed) .s-who .who a { padding-bottom: calc(0.07em * var(--nwp)); background-position: 0 calc(88% + 12% * var(--nwp)); background-size: 0% calc(0.3em - 0.19em * var(--nwp)); }      /* (padded below, so the rule falls clear of the descenders: at the box's own foot it touched PyTorch's y) */
+html.night-in.js:not(.failed) .s-who .who a.is-front { background-size: 100% calc(0.3em - 0.19em * var(--nwp)); }
+/* the numbered tiles: black glass on the dark page (Carter Ogunsola's night tiles). A body a step above the page, so the
+   tile stands apart from it as a thing, with one lit corner, a bevel catching the light along its top and a faint line
+   of it along its underside (inside the rim), the kind's own colour in its rim with a paper glint, and a shadow darker
+   than the page. No glow. (Written as the day's tile, stop for stop, mixed by the hour. A body darker than the page, its
+   rim at .95, left 03, 04 and 05 as coloured outlines on the black, and a tile leaving under the bar a bare hairline.) */
+html.night-in.js:not(.failed) .s-who .card {
+  background: linear-gradient(to top, transparent 1.5px, color-mix(in srgb, rgba(255, 252, 246, 0.1) calc(var(--nd) * 100%), transparent) 1.5px, color-mix(in srgb, rgba(255, 252, 246, 0.1) calc(var(--nd) * 100%), transparent) 2.5px, transparent 2.5px),
+    radial-gradient(130% 100% at calc(28% - 2% * var(--nd)) calc(12% - 2% * var(--nd)),
+    color-mix(in srgb, #4a443d calc(var(--nd) * 100%), #4a4540) 0%,
+    color-mix(in srgb, #201d19 calc(var(--nd) * 100%), #1d1a16) 38%,
+    color-mix(in srgb, #121110 calc(var(--nd) * 100%), rgb(19.7, 17.8, 14.9)) 72%,
+    color-mix(in srgb, #0d0c0b calc(var(--nd) * 100%), #0c0b09) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, rgba(255, 252, 246, 0.42) calc(var(--nd) * 100%), rgba(255, 255, 255, 0.32)),
+    inset 0 0 0 1px color-mix(in srgb, rgba(255, 252, 246, 0.045) calc(var(--nd) * 100%), transparent),
+    inset 0 calc(-10px - 2px * var(--nd)) calc(24px + 4px * var(--nd)) color-mix(in srgb, rgba(0, 0, 0, 0.72) calc(var(--nd) * 100%), rgba(0, 0, 0, 0.55)),
+    0 46px 70px -34px color-mix(in srgb, rgba(0, 0, 0, 0.92) calc(var(--nd) * 100%), rgba(22, 19, 15, 0.6)),
+    0 10px 22px -10px color-mix(in srgb, rgba(0, 0, 0, 0.8) calc(var(--nd) * 100%), rgba(22, 19, 15, 0.45));
+}
+html.night-in.js:not(.failed) .s-who .card::before { opacity: calc(0.7 + 0.12 * var(--nd)); }      /* (its rim no brighter than the body now carries the tile: at .95 the tiles read as coloured outlines) */
+html.night-in.js:not(.failed) .s-who .card.k-product::before { background: conic-gradient(from 210deg, #EF402C, color-mix(in srgb, rgba(241, 236, 228, 0.92) calc(var(--nd) * 100%), #f6f3ec), #EF402C); }
+html.night-in.js:not(.failed) .s-who .card.k-weights::before { background: conic-gradient(from 210deg, #FFCE52, color-mix(in srgb, rgba(241, 236, 228, 0.92) calc(var(--nd) * 100%), #f6f3ec), #FFCE52); }
+html.night-in.js:not(.failed) .s-who .card.k-source::before { background: conic-gradient(from 210deg, #0387E7, color-mix(in srgb, rgba(241, 236, 228, 0.92) calc(var(--nd) * 100%), #f6f3ec), #0387E7); }
+html.night-in.js:not(.failed) .s-who .card::after { background: linear-gradient(150deg, color-mix(in srgb, rgba(255, 252, 246, 0.2) calc(var(--nd) * 100%), rgba(255, 255, 255, 0.3)) 0%,
+  color-mix(in srgb, rgba(255, 252, 246, 0.05) calc(var(--nd) * 100%), rgba(255, 255, 255, 0.07)) calc(26% - 2% * var(--nd)), transparent calc(44% - 2% * var(--nd))); }
+html.night-in.js:not(.failed) .s-who .card i { opacity: calc(0.66 + 0.08 * var(--nd)); }
+
+/* ---------- the ink: its caption pale. Where it is not drawn live (asked for less motion, or no WebGL 2 for it) its
+   photograph stands in by day; at night a still of this very ink at night stands in, drawn from ink3d.js at night as
+   assets/poster-night.jpg was drawn from the scene (the day's photograph turned negative glowed salmon where its ink was
+   thickest). An upright window has its own, the cloud seen across its middle as the live one is. ---------- */
+html.night-in.js:not(.failed) .zoom-cap { color: color-mix(in srgb, rgba(241, 236, 228, 0.8) calc(var(--nwp) * 100%), rgba(22, 19, 15, 0.8)); }
+html.night.night-in.js:not(.failed) .zoom-frame:not(.is-bloom) { background: var(--n-paper) url(../assets/ink-night.jpg) 50% 50% / cover no-repeat !important; }
+html.night.night-in.js:not(.failed) .zoom-frame:not(.is-bloom) img { visibility: hidden; }
+@media (max-aspect-ratio: 1 / 1) { html.night.night-in.js:not(.failed) .zoom-frame:not(.is-bloom) { background-image: url(../assets/ink-night-tall.jpg) !important; } }
+
+/* ---------- the chapters: pale titles with the chapter's own bright colour on their middle line (La Boite's white caps
+   and brand second line); the fields their hue at night, their words pale, their hairline filling in the bright colour ---------- */
+/* (through a change of hour each bright line keeps on the far side of the page from itself: the red and the azure, about
+   as light as the page half-way, turn pale with the words and take their colour only once the page is dark enough for
+   it to read, --dark 0.955 on (3:1); the amber, as light as the pale, turns straight to it at a step where both the
+   day's ink and it hold 3:1. Mixed with the page's own change, red stood 1.4:1 on it for five frames) */
+html.dusk { --nwb: clamp(0, (var(--dark, 1) - 0.955) / 0.035, 1); --nwa: clamp(0, (var(--dark, 1) - 0.7995) * 10000, 1); }
+html.night-in.js:not(.failed) .c-red .title .cl:nth-child(2) { color: color-mix(in srgb, var(--b-red) calc(var(--nwb) * 100%), color-mix(in srgb, var(--n-ink) calc(var(--nwp) * 100%), rgb(22, 19, 15))); }
+html.night-in.js:not(.failed) .c-amber .title .cl:nth-child(2) { color: color-mix(in srgb, var(--b-amber) calc(var(--nwa) * 100%), rgb(22, 19, 15)); }
+html.night-in.js:not(.failed) .c-azure .title .cl:nth-child(2) { color: color-mix(in srgb, var(--b-azure) calc(var(--nwb) * 100%), color-mix(in srgb, var(--n-ink) calc(var(--nwp) * 100%), rgb(22, 19, 15))); }
+html.night-in.js:not(.failed) .c-red .field-pin .ix-rule > i { background: color-mix(in srgb, var(--b-red) calc(var(--nwc) * 100%), currentColor); }
+html.night-in.js:not(.failed) .c-amber .field-pin .ix-rule > i { background: color-mix(in srgb, var(--b-amber) calc(var(--nwp) * 100%), currentColor); }
+html.night-in.js:not(.failed) .c-azure .field-pin .ix-rule > i { background: color-mix(in srgb, var(--b-azure) calc(var(--nwc) * 100%), currentColor); }
+/* Foundations' world is dark at either hour: its notice and the veil over it are pale on its black, as by day */
+html.dusk.js.in-world:not(.failed) .site-foot .note { color: var(--s-pale); }
+html.dusk.js.in-world:not(.failed) .veil-foot-el { background: linear-gradient(to top, var(--s-world) 50%, transparent); }
+
+/* ---------- the bar inside the screen: the site's words, pale over the night page (main.css holds the day's ink while
+   html.inside is set); over Science's red and Foundations' azure it turns with them (site.js top-field); over Join's
+   field, Join's words. While the dome crosses the window on the way in, pale, and main.js lays its dark copy over the
+   page's white part. Inside Foundations' world, pale (site.css). After Join, over the day's page again, the day's. ---------- */
+html.night-in.inside:not(.inhall):not(.beyond):not(.in-world) .nav:not(.shade), html.night-in.inside .chapters {
+  --ink: var(--s-ink); --paper: color-mix(in srgb-linear, var(--n-paper) calc(var(--nd) * 100%), rgb(246, 243, 236)); --rule: color-mix(in srgb, var(--s-ink) 16%, transparent); color: var(--ink); }
+html.night-in.top-field.inside:not(.inhall):not(.beyond):not(.in-world) .nav:not(.shade) { --ink: var(--s-ink-f); --rule: color-mix(in srgb, var(--s-ink-f) 16%, transparent); }
+html.dusk.night-wipe.inside:not(.inhall):not(.beyond) .nav:not(.shade) { --ink: color-mix(in srgb, var(--n-ink) calc(var(--nwn) * 100%), rgb(22, 19, 15)); --paper: color-mix(in srgb-linear, var(--n-paper) calc(var(--nd) * 100%), rgb(246, 243, 236)); --rule: color-mix(in srgb, var(--ink) 16%, transparent); color: var(--ink); }
+/* (the copies main.js cuts over the bar and a narrow window's foot, through a change of hour: the bar's in the mirror of
+   the bar's own eased ink, so at the middle, where main.js moves its cut from the screen's black face to its lit page,
+   bar and copy are one grey and the move is not seen; while the dome crosses the window (night-wipe, from the first of a
+   change of hour), the copy over the page's white part in the day's ink, the page there being the day's; the foot's pale
+   copy fading out with the hour, the notice on its night slip) */
+html.dusk.js:not(.failed) .nav.shade { color: color-mix(in srgb, rgb(22, 19, 15) calc(clamp(0, (var(--dark, 1) - 0.5005) * 10000, 1) * 100%), rgb(241, 236, 228)); }      /* (turned at a step where main.js moves its cut, --dark 0.5: the room's own words now turn on their own ground, roomWords, and a copy eased through grey stood 2.3:1 on the lit page under Menu at the middle of a change) */
+html.dusk.night-wipe.js:not(.failed) .nav.shade { color: rgb(22, 19, 15); opacity: var(--nd); }      /* (and coming in with the hour: laid at once over the bar's own words, still dark, it set them in bold for a frame) */
+html.dusk.js:not(.failed) .foot.shade { color: rgb(241, 236, 228); opacity: calc(1 - var(--nd)); }
+
+/* ---------- the room's own words: each in the ink that reads on the picture behind it (main.js roomWords reads the
+   picture under each and sets html.rw, and rw-p on each of the bar's name, its chapter's name and its Menu, and each
+   line of the caption, that is pale). A turn of the time knob relights the room in a second or two, and the wall under
+   each passes the grey of equal contrast at its own moment: each turns there, at a step. (The page's own 0.6 s ease,
+   which starts only once the wall under the bar has passed that grey, left them its own grey, down to 1.0:1.) At rest
+   by day each is the day's ink, at night the night's. ---------- */
+html.rw.js:not(.inside):not(.beyond):not(.failed) .nav:not(.shade) > :is(.wordmark, .now-name, .menu-toggle) { --ink: rgb(22, 19, 15); color: var(--ink); }
+html.rw.js:not(.inside):not(.beyond):not(.failed) .nav:not(.shade) > .rw-p { --ink: rgb(241, 236, 228); }
+html.rw.js:not(.inside):not(.beyond):not(.failed) .nav.rw-np:not(.shade) { mix-blend-mode: normal; }      /* (main.css lays the day's ink on the wall as paint, multiplied: a pale word so would be the wall) */
+@media (min-width: 761px) {
+  html.rw.js:not(.inside):not(.beyond):not(.failed) .chapter[data-name="hero"] .ln { color: rgb(22, 19, 15); }
+  html.rw.js:not(.inside):not(.beyond):not(.failed) .chapter[data-name="hero"] .ln.rw-p { color: rgb(241, 236, 228); }
+  html.rw.js:not(.inside):not(.beyond):not(.failed) .chapter.rw-cp[data-name="hero"] { mix-blend-mode: normal; }
+}
+/* (a narrow window's caption is on the sheet of the page's paper under the room, not on the wall: it turns where that
+   paper passes the grey, at a step, as the room's notice does) */
+@media (max-width: 760px) {
+  html.dusk.js:not(.inside):not(.failed) .chapter[data-name="hero"] { --ink: color-mix(in srgb, var(--n-ink) calc(var(--nwr) * 100%), rgb(22, 19, 15)); color: var(--ink); }
+}
+html.dusk.js.on-ink:not(.in-world):not(.failed) .nav:not(.shade) { --ink: var(--s-join-ink); --paper: var(--s-join); --rule: color-mix(in srgb, var(--s-join-ink) 16%, transparent); color: var(--ink); mix-blend-mode: normal; }
+
+/* ---------- the notice at night: pale on a slip of the night's paper wherever the screen can be behind it (in the room
+   once the camera sets off, at the hand-overs, and on the day's page after Join): it reads on the white page, the black
+   bezel and every machine's lit screen alike, so it needs no dark copy (that copy, cut to the glass's outline, drew the
+   ghost letters at f 2.22 to 2.35). Inside the night site its slip is the colour under it; over Join, Join's paper.
+   The slips are mixed in by the hour, from the day's (the outer page's paper in a wide window, none in a narrow one,
+   the screen's paper inside it). ---------- */
+html.dusk.js.inside:not(.inhall):not(.failed) .foot:not(.shade) { --ink: color-mix(in srgb, var(--n-ink) calc(var(--nwn) * 100%), rgb(22, 19, 15)); --paper: color-mix(in srgb-linear, var(--n-paper) calc(var(--nd) * 100%), rgb(246, 243, 236)); --rule: color-mix(in srgb, var(--ink) 16%, transparent); color: var(--ink); }
+/* (outside the screen, in the room, the dive and the way out, the words cross over quickly where their slip passes the
+   grey of equal contrast, --nwr; and every slip follows --dark frame by frame, with no transition of its own: main.css
+   and site.css ease the day's slip over 0.6 s, and the slip trailed its words by 0.4 s, unreadable for some 20 frames) */
+html.dusk.js:not(.inside):not(.failed) .pin .foot:not(.shade) { color: color-mix(in srgb, var(--n-ink) calc(var(--nwr) * 100%), rgb(22, 19, 15)); }
+html.dusk.js:not(.failed) .pin .foot:not(.shade) .note { transition: none; }
+/* (its second line, at 66% by day and by night, in full while its slip is near the grey it turns on, so it reads too) */
+html.dusk.js:not(.inside):not(.failed) .pin .foot:not(.shade) .note > span + span { color: color-mix(in srgb, currentColor calc((66 + 34 * max(0, 1 - max((0.552 - var(--nd)) / 0.552, (var(--nd) - 0.552) / 0.448))) * 1%), transparent); }
+/* (and inside, on its slip of the page under it and on the site's: in full while that slip is near its step, here
+   0.79; on a colour it is in full already, site.js --foot-dim) */
+html.dusk.js.inside:not(.inhall):not(.failed) .pin .foot:not(.shade) .note > span + span { color: color-mix(in srgb, currentColor calc((66 + 34 * max(0, 1 - max((0.79 - var(--nd)) / 0.25, (var(--nd) - 0.79) / 0.21))) * 1%), transparent); }
+html.dusk.js.in-site:not(.failed) .site-foot:not(.bl-foot) .note > span + span { color: color-mix(in srgb, currentColor max(var(--foot-dim, 66%), calc((66 + 34 * max(0, 1 - max((0.79 - var(--nd)) / 0.25, (var(--nd) - 0.79) / 0.21))) * 1%)), transparent); }
+html.dusk.js:not(.failed) .pin .foot:not(.shade) .now { transition: opacity 0.5s ease; }
+html.dusk.js.inside:not(.inhall):not(.failed) .pin .foot:not(.shade) :is(.note, .now) { background: color-mix(in srgb-linear, var(--n-paper) calc(var(--nd) * 100%), var(--gl-paper, rgb(239, 236, 229))); }
+html.dusk.night-in.js.inside:not(.inhall):not(.failed) .pin .foot:not(.shade) :is(.note, .now) { background: var(--gl-paper); }      /* (night-in: --gl-paper is already the page under, mixed by the hour) */
+/* (a wide window's room, at rest and on the way: the day's slip of the outer page's paper goes over to the night's with
+   it, and stays, at rest too, a slip of the night as the day has one of the day: the light on the bench under the notice
+   comes up before the hour turns, and the night's words, with nothing under them, stood pale on the lit bench) */
+@media (min-width: 761px) {
+  html.dusk.js:not(.inside):not(.inhall):not(.failed) .pin .foot:not(.shade) :is(.note, .now) { background: color-mix(in srgb, var(--n-paper) calc(var(--nd) * 100%), rgb(243, 243, 242)); }
+  /* (while the dome crosses the window the screen's page is behind it, and goes over in light: the slip with it, and the
+     words at its own grey, 0.79. Mixed as the room's, the slip stood up to 59 levels darker than the page through a
+     change of hour there, a dark box) */
+  html.dusk.night-wipe.js:not(.inside):not(.inhall):not(.failed) .pin .foot:not(.shade) :is(.note, .now) { background: color-mix(in srgb-linear, var(--n-paper) calc(var(--nd) * 100%), var(--gl-paper, rgb(239, 236, 229))); }
+  html.dusk.night-wipe.js:not(.inside):not(.failed) .pin .foot:not(.shade) { color: color-mix(in srgb, var(--n-ink) calc(var(--nwn) * 100%), rgb(22, 19, 15)); }
+  html.dusk.night-wipe.js:not(.inside):not(.failed) .pin .foot:not(.shade) .note > span + span { color: color-mix(in srgb, currentColor calc((66 + 34 * max(0, 1 - max((0.79 - var(--nd)) / 0.25, (var(--nd) - 0.79) / 0.21))) * 1%), transparent); }
+}
+/* (after Join's middle the page under the site is the day's again: the notice is dark on its paper, as by day, until the
+   camera sets off back out, f 2 to 2.03 (main.js --pull), when it goes over to its night slip before anything but that
+   white page can be behind it. It stood on the night slip at once, a black label on the white page; dissolved in, slip
+   and words passed through the same grey together (2:1 for a frame, and for as long as the scroll rested there). So the
+   night slip is wiped in across it from the left, its words pale on it, in step with the scroll (main.js `pulling`):
+   every part of every letter is either dark on the paper or pale on the night, never between) */
+html.dusk.js.in-site:not(.night-in):not(.on-ink-foot):not(.in-world):not(.failed) .site-foot .note {
+  --n-slip: color-mix(in srgb-linear, var(--n-paper) calc(var(--nd) * 100%), var(--gl-paper, rgb(239, 236, 229)));
+  --n-word: color-mix(in srgb, var(--n-ink) calc(var(--nwn) * 100%), rgb(22, 19, 15));
+  background: color-mix(in srgb, var(--n-slip) calc(var(--pull, 0) * 100%), var(--gl-paper, rgb(239, 236, 229)));
+  color: color-mix(in srgb, var(--n-word) calc(var(--pull, 0) * 100%), rgb(22, 19, 15)); }
+@media (forced-colors: none) {
+  html.dusk.pulling.js.in-site:not(.night-in):not(.on-ink-foot):not(.in-world):not(.failed) .site-foot .note {
+    --w: calc(var(--pull, 0) * 100%);
+    background: linear-gradient(90deg, var(--n-word) var(--w), rgb(22, 19, 15) var(--w)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  html.dusk.pulling.js.in-site:not(.night-in):not(.on-ink-foot):not(.in-world):not(.failed) .site-foot .note::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(90deg, var(--n-slip) var(--w), var(--gl-paper, rgb(239, 236, 229)) var(--w)); }
+}
+html.dusk.js.in-site.on-ink-foot:not(.in-world):not(.failed) .site-foot:not(.bl-foot) .note { background: var(--s-join); color: var(--s-join-ink-n, var(--s-join-ink)); }      /* (over the divisions' liquid, bleed.js bl-foot, no slip: site.css) */
+/* (the foot's veil over Join takes Join's colour from site.js --veil-foot, as by day: re-coloured here on on-ink-foot,
+   it changed colour part-way through its fade, one frame from the night page to Join's paper) */
+@media (max-width: 760px) {      /* (a phone's notice has no slip of its own by day: at night it is given one, padded as the site's copy is) */
+  /* (its slip comes in as the day's paper, under the words still dark, and goes over to the night's with the hour) */
+  html.dusk.js.away:not(.inside):not(.inhall):not(.failed) .pin .foot:not(.shade) :is(.note, .now) { background: color-mix(in srgb, color-mix(in srgb, var(--n-paper) calc(var(--nd) * 100%), rgb(243, 243, 242)) calc(min(1, 4 * var(--nd)) * 100%), transparent); }
+  html.dusk.js:is(.away, .inside):not(.inhall):not(.failed) .pin .foot:not(.shade) :is(.note, .now) { padding: 4px 8px 5px; margin: -4px -8px -5px; justify-self: start; width: max-content; max-width: calc(100% + 16px); }
+  /* (a phone: the screen's last line, "17B active parameters", runs right where the notice stands. Once the night's
+     dome has covered the window's foot (main.js night-foot), a veil of the page's own colour over that band fades it
+     out under the notice, on the screen and on the site's copy of it, instead of its slip cutting it in two. It comes
+     in with the dome (main.js --nfoot) and with the hour (--nd), the colour of the page under it at every step) */
+  html.dusk.night-foot.js:not(.failed) { --nfoot-c: color-mix(in srgb-linear, var(--n-paper) calc(var(--nd) * 100%), var(--gl-paper, rgb(239, 236, 229))); }
+  html.dusk.night-foot.night-in.js:not(.failed) { --nfoot-c: var(--gl-paper); }      /* (night-in: --gl-paper is already the page under, mixed by the hour) */
+  html.dusk.night-foot.js:not(.failed) .pin::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 176px; pointer-events: none; background: linear-gradient(to top, var(--nfoot-c) 60%, transparent); opacity: calc(var(--nd) * var(--nfoot, 1)); }
+  html.dusk.night-foot.js.in-site:not(.failed) .veil-foot-el { opacity: calc(var(--nd) * var(--nfoot, 1)); height: 176px; background: linear-gradient(to top, var(--nfoot-c) 60%, transparent); transition: none; }
+}
+
+/* ---------- focus and selection (the selection's colours rest through a change of hour, main.js night-ease: a highlight's
+   style is worked out for every element whenever the page is restyled, and through the change that is every frame) ---------- */
+html.night-in:not(.night-ease).js:not(.failed) .site ::selection { background: var(--n-mark); color: var(--s-ink); }
+html.dusk:not(.night-ease).js:not(.failed) .c-ink ::selection { background: var(--n-mark); color: var(--s-join-ink); }
+html.night-in.js:not(.failed) .site a:focus-visible { outline-color: currentColor; }
+
+/* ---------- the plain page (no WebGL, or the scene failed): the loader keeps html.night by the visitor's hour and
+   lays the night's still; without scripts the system's own setting stands in for the hour ---------- */
+html.night.failed { --s-ink: var(--n-ink); }
+html.night.failed .site a:focus-visible, html.night.failed :focus-visible { outline-color: var(--n-ink); }
+html.night.failed ::selection { background: var(--n-mark); color: var(--n-ink); }
+@media (prefers-color-scheme: dark) {
+  html:not(.js) { --ink: rgb(241, 236, 228); --paper: rgb(14, 13, 12); --rule: rgba(241, 236, 228, 0.16); --s-ink: var(--n-ink); color-scheme: dark; }
+  html:not(.js) ::selection { background: var(--n-mark); color: var(--n-ink); }
+}

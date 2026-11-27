@@ -1,0 +1,728 @@
+/* The lab's own kind of type. Its site sets the wordmark in Chakra Petch and its headings and navigation in
+   GT America. Chakra Petch is free and is used as it is; in GT America's place is Archivo, the free grotesque
+   nearest to it. Both are under the SIL Open Font License and self-hosted (see tools/make_fonts.py). */
+@font-face {
+  font-family: "Archivo";
+  src: url("../assets/fonts/Archivo-latin.woff") format("woff");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("../assets/fonts/Archivo-Italic-latin.woff") format("woff");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("../assets/fonts/ChakraPetch-Medium-latin.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The page keeps the same hour as the room: dark ink on paper by day, pale ink on a dark page at night.
+   While the scene runs, main.js sets these four from the light in the room, so the page and the scene change
+   together; the values here are what a page without the scene uses, and what the loader starts from. */
+:root {
+  --ink: rgb(22, 19, 15);
+  --paper: rgb(243, 243, 242);       /* the lab's own off-white */
+  --rule: rgba(22, 19, 15, 0.16);
+  --edge: 56px;
+  --bar: 0px;                        /* (there was a strip of paper under the picture; the room now has the whole window, at every size) */
+  --rise: cubic-bezier(0.16, 0.8, 0.2, 1);
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);      /* the bars' own: sets off softly and comes to rest without a long crawl at the end */
+  --words: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --label: "Chakra Petch", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+html.night {
+  --ink: rgb(241, 236, 228);
+  --paper: rgb(14, 13, 12);
+  --rule: rgba(241, 236, 228, 0.16);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--paper); scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--words);
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: inherit; }
+/* the lab's wordmark, and every small label, in the wordmark's own face: capitals, set a little apart */
+.wordmark, .chapter .no { font-family: var(--label); font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Text that rises into place a line at a time. The padding keeps descenders clear of the clip. */
+.ln { display: block; overflow: hidden; padding: 0.1em 0 0.26em; margin: -0.1em 0 -0.26em; }
+.ln > span { display: block; }
+
+/* ---------- while the scene loads: the room asleep, its tubes warming up ---------- */
+.wake, .wake-read { display: none; }
+.js .wake { display: block; position: absolute; inset: 0 0 var(--bar) 0; overflow: hidden; background: #06070b; transition: visibility 0s linear 0.7s; }
+.js.live .wake { visibility: hidden; }
+.js.failed .wake { display: none; }
+/* The still lies exactly where the live picture's first frame will be. The loader's own script (index.html)
+   places it by the rule the live picture is placed by, and gives --u, a hundredth of the still's width; what is
+   here is where it is before that script has run: as wide as the window, on the camera's own axis. */
+.wake-frame { --u: 1vw; position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 3 / 4; transform: translateY(-50%); }
+.wake-frame img { display: block; width: 100%; height: 100%; }
+.wake-line { position: absolute; height: 0; transform: translate(-50%, -50%); }
+.wake-line b {
+  display: block;
+  height: max(4px, calc(0.36 * var(--u)));                 /* as thick as the live tube draws its line, whatever the window */
+  margin-top: min(-2px, calc(-0.18 * var(--u)));
+  border-radius: var(--u);
+  background: #fffdf6;
+  filter: blur(0.7px);
+  box-shadow: 0 0 calc(0.5 * var(--u)) calc(0.2 * var(--u)) rgba(255, 251, 240, 0.85), 0 0 calc(1.4 * var(--u)) calc(0.5 * var(--u)) rgba(255, 244, 222, 0.42), 0 0 calc(3.9 * var(--u)) var(--u) rgba(255, 240, 214, 0.2);
+  transform: scaleX(0);
+}
+.wake-lamp {
+  position: absolute;
+  width: 0.42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff3dc;
+  box-shadow: 0 0 6px 2px rgba(255, 214, 150, 0.9), 0 0 18px 5px rgba(255, 190, 110, 0.4);
+  opacity: 0.3;
+  transition: opacity 0.3s ease;
+}
+/* the loader's read-out sits where the clock will be */
+.js.loading .wake-read { display: inline-block; }
+.wake-read b { display: inline-block; min-width: 1.9em; text-align: right; font-weight: 400; font-style: normal; font-variant-numeric: lining-nums tabular-nums; }
+.js.loading .clock, .js.loading .hint { display: none; }
+
+/* ---------- the bars' motion: names rise out of their own line, whole, and roll over to a twin waiting under them.
+   Everything that moves here moves by transform alone, on its own layer, so it glides at the screen's own rate
+   whatever the scene is doing. (With less motion asked for, the rule at the end of this file stills it all, and
+   everything simply stands in place.) ---------- */
+@keyframes bar-rise { from { transform: translate3d(0, 105%, 0); } }
+@keyframes bar-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes ring-in { from { opacity: 0; transform: rotate(-120deg) scale(0.7); } }
+@keyframes bar-fade { from { opacity: 0; } }
+
+/* ---------- navigation ----------
+   Over the room the bar holds only the wordmark, set as the lab's own site sets it (thinkingmachines.ai, measured:
+   Chakra Petch 500 at 17 px, tracked a tenth of an em), and at the right, where the story is: the chapter's name,
+   which rolls over as the page moves on (up going on, down going back), and the menu's button, a ring that fills
+   with ink as the story goes on (src/bars.js sets --stop and --p); it stays where it is. As the page opens
+   the wordmark rises out of its line, the ring turns in, and the button's word and the chapter's name
+   follow. Under the pointer or the keyboard's focus a name rolls over to its twin.
+   (The bar keeps its height to the pixel, 34 px: story.js and the loader place the room by where it ends.) */
+.nav {
+  position: fixed;
+  z-index: 5;
+  top: 40px;
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  align-items: baseline;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.nav > * { pointer-events: auto; }
+/* (past the stage it is out of sight and out of the pointer's way, but still in the keyboard's order: a Tab into it
+   brings it back, and so does an open menu) */
+.beyond .nav { opacity: 0; transition: opacity 0.35s ease; }
+.beyond .nav:not(:has(:focus-visible)):not(:has(.menu[open])) > * { pointer-events: none; }
+.beyond .nav:has(:focus-visible), .beyond .nav:has(.menu[open]) { opacity: 1; }      /* (the keyboard's focus, not a mouse's click left on Menu, brings it back) */
+html:not(.js) .nav, .failed .nav { position: absolute; }
+.nav a { text-decoration: none; border-radius: 2px; }
+.nav a:focus-visible, .menu-toggle:focus-visible { outline-offset: 2px; }
+/* (a section the menu sent the page to holds the focus only so that the next Tab starts there: no ring round all of it) */
+:is(.next, .stage, .site section)[tabindex="-1"]:focus-visible { outline: none; }
+.wordmark { font-size: 17px; line-height: 25px; }
+.nav > .wordmark { --d: 0.15s; }
+
+/* a name in a window of its own line (index.html wraps it): its twin waits just under it, out of sight, for the roll */
+.roll { display: inline-block; clip-path: inset(0 -0.1em); white-space: nowrap; }
+.roll > span { display: inline-block; position: relative; will-change: transform; transition: transform 0.75s var(--glide); }
+.roll > span::after { content: attr(data-l); position: absolute; left: 0; top: 100%; }
+.js .roll > span { animation: bar-rise 1.2s var(--glide) var(--d, 0s) backwards; }
+.nav a:hover .roll > span, .nav a:focus-visible .roll > span, .nav.shade a.has-focus .roll > span,
+.menu-toggle:hover .roll > span, .menu-toggle:focus-visible .roll > span { transform: translate3d(0, -100%, 0); }
+
+/* the chapter's name: all five in one window, the one the page is at standing in it, those passed above and those to come below */
+.now-name { display: inline-grid; justify-items: end; margin: 0 26px 0 auto; clip-path: inset(0 -6px); font: 500 12px/18px var(--label); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+.now-name > span { grid-area: 1 / 1; will-change: transform; transform: translate3d(0, calc(clamp(-1, var(--i) - var(--stop, 0), 1) * 105%), 0); transition: transform 0.9s var(--glide); }
+.js .now-name { animation: bar-fade 1.2s ease 0.9s backwards; }
+
+/* the menu's button: its word, and a ring of ink round two short strokes. (Its height is the bar's, so the bar keeps
+   its own.) */
+.menu-toggle {
+  --d: 0.7s;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 17px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+.menu-word { align-self: baseline; margin-top: 6px; }      /* (the word gives the button its baseline, the bar's own; this centres it in the button, which then spans the bar exactly) */
+.ring-wrap { position: relative; order: 2; flex: none; width: 30px; height: 30px; }      /* (after the word, so that the menu's own ring, beside a longer word, stands exactly where the button's did) */
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke: currentColor; stroke-width: 1.15; stroke-dasharray: 1; }
+.ring-track { opacity: 0.3; }
+.ring-ink { stroke-dashoffset: calc(1 - var(--p, 0)); }
+.js .menu-toggle .ring-wrap { animation: ring-in 1.3s var(--glide) 0.45s backwards; }      /* (turned and grown in, on its own layer: no stroke drawn on the main thread) */
+.burger { position: absolute; left: 50%; top: 50%; width: 12px; height: 7px; margin: -3.5px 0 0 -6px; }
+.burger i { position: absolute; left: 0; width: 100%; height: 1.5px; background: currentColor; transform-origin: 0 50%; transition: transform 0.6s var(--glide); }
+.burger i:first-child { top: 0; }
+.burger i:last-child { bottom: 0; transform: scaleX(0.58); }
+.menu-toggle:hover .burger i:last-child, .menu-toggle:focus-visible .burger i:last-child { transform: scaleX(1); }
+.menu-close .burger i { transform-origin: 50% 50%; }
+.menu-close .burger i:first-child, .menu-close:hover .burger i:first-child { transform: translate3d(0, 2.75px, 0) rotate(45deg); }
+.menu-close .burger i:last-child, .menu-close:hover .burger i:last-child, .menu-close:focus-visible .burger i:last-child { transform: translate3d(0, -2.75px, 0) rotate(-45deg); }
+
+/* ---------- the menu: a sheet of the lab's paper, folded in five, one panel to a section. It unfolds out of the
+   button's side of the window one fold after another, as a folded map is opened, each panel hinged on the one before
+   it, the folds alternately toward the room and away, each catching the light a little differently until it lies
+   flat. Its close button comes up as its first folds cover the menu button; the chapters, the notice and the hour
+   once it lies flat. Drawn back, it folds up into the button in the same way. (src/bars.js moves the panels every frame: --open and --shade come from it.) On a phone the panels
+   are rows, and it unfolds downward from the bar. It keeps the hour's colours, as the rest of the page does. ---------- */
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: hidden;
+  overflow: clip;      /* (nothing, not a focus nor a find in the page, can scroll the sheet while it folds) */
+}
+.menu[open] { display: block; }
+.menu::backdrop { background: transparent; }
+.sheet { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 100% 45%; }
+.panel {
+  --open: 0;
+  --shade: 0;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: calc(100% / 5);
+  display: flex;
+  flex-direction: column;
+  padding: 132px 28px 0;
+  background: var(--paper);
+  border-left: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  color: inherit;
+  text-decoration: none;
+  transform-origin: 100% 50%;
+  transform: rotateY(90deg);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.panel:first-child { padding-left: var(--edge); border-left: 0; }
+/* open, the sheet lies flat with no transform at all, each panel in its own place (src/bars.js sets --i and the class),
+   on a ground of the same paper, so that no hairline of the room shows where two panels meet between pixels */
+.sheet.is-flat { perspective: none; background: var(--paper); }
+.sheet.is-flat .panel { right: calc((4 - var(--i)) * 100% / 5); transform: none; }
+/* the panel's own shade in the fold (written every frame: no transition, so that it keeps to the fold), and a breath
+   of shade under the pointer */
+.panel::before, .panel::after { content: ""; position: absolute; inset: 0; background: var(--ink); pointer-events: none; }
+.panel::before { opacity: var(--shade); }
+.panel::after { opacity: 0; transition: opacity 0.35s ease; }
+.panel:hover::after, .panel:focus-visible::after { opacity: 0.035; }
+.panel > span { opacity: var(--open); transform: translate3d(0, calc((1 - var(--open)) * 16px), 0); }
+.panel-name { position: relative; align-self: flex-start; font-size: clamp(28px, 3.2vw, 64px); font-weight: 500; line-height: 1.25; letter-spacing: -0.03em; }
+.panel-note { margin-top: 12px; max-width: 22ch; font-size: 13px; line-height: 18px; letter-spacing: 0; color: color-mix(in srgb, currentColor 66%, transparent); }
+/* (a line of ink drawn under the name: the one under the pointer or the keyboard's focus, and the one the page is at) */
+.panel-name::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.02em; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.6s var(--glide); }
+.panel:hover .panel-name::after, .panel:focus-visible .panel-name::after, .panel.is-here .panel-name::after { transform: scaleX(1); transform-origin: 0 50%; }
+.nav .panel:focus-visible { outline-offset: -6px; }      /* (inside the panel: one drawn outside it would be cut by the window or hidden under the next) */
+/* going to a section (src/bars.js): the panels' words and rules go (the chosen name at once: its title stands just
+   over it), the other panels part to the window's edges, and the name, a title now, grows into the place its heading
+   has on that page */
+.menu.is-going .panel { border-color: transparent; transition: border-color 0.4s ease 0.12s; }
+.menu.is-going .panel > span { opacity: 0; transition: opacity 0.32s ease 0.14s; }      /* (seen going out to the edges with their panels first) */
+.menu.is-going .panel.is-chosen > .panel-name, .menu.is-going .rail a.is-chosen { opacity: 0; transition: none; }
+.menu.is-going .panel::after { opacity: 0; }
+.menu.is-going .panel:focus-visible { outline-color: transparent; }
+.menu-title { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; font-family: var(--words); font-weight: 500; line-height: 1.25; letter-spacing: -0.03em; white-space: nowrap; transform-origin: 0 0; pointer-events: none; opacity: 0; will-change: transform, opacity; }
+/* the menu's bar lies exactly over the bar's own: its wordmark (not rising again) is shown from the moment the sheet's
+   paper is under it to the moment it is gone again (src/bars.js: .is-under), so that it is never seen twice nor lost,
+   and until then the bar's own shows through, in whichever ink it is; its close button comes up once the first folds
+   have covered the menu button. The chapters, the notice and the hour come up at the sheet's foot once it lies flat,
+   the chapters standing on the notice however many lines it takes; until then they cannot be clicked or reached. */
+.menu-top, .menu-base { position: absolute; z-index: 1; left: var(--edge); right: var(--edge); }
+.menu-top, .menu-base, .menu-chapters, .menu-foot { pointer-events: none; }
+.menu-top > *, .menu-chapters a { pointer-events: auto; }      /* (the rest of their boxes lets a click through to the panel under it) */
+.menu-top { top: 40px; display: flex; align-items: baseline; justify-content: space-between; height: 34px; }
+.js .menu-top .roll > span { animation: none; }
+.menu:not(.is-under) .menu-top .wordmark { visibility: hidden; }
+.menu-close { opacity: 0; transition: opacity 0.25s ease; }
+.menu.is-set .menu-close { opacity: 1; transition: opacity 0.6s ease; }
+.menu-base { bottom: 30px; display: flex; flex-direction: column; row-gap: 18px; }
+.menu-chapters, .menu-foot { opacity: 0; visibility: hidden; transform: translate3d(0, 8px, 0); transition: opacity 0.25s ease, transform 0.35s var(--glide), visibility 0s linear 0.35s; }
+.menu.is-set .sheet.is-flat ~ .menu-base > * { opacity: 1; visibility: visible; transform: none; transition: opacity 0.6s ease, transform 0.9s var(--glide), visibility 0s; }
+.menu.is-set .sheet.is-flat ~ .menu-base > .menu-foot { transition-delay: 0.1s; }
+.menu-chapters { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 26px; }
+.menu-foot { display: flex; justify-content: space-between; column-gap: 32px; font-size: 13px; line-height: 18px; }
+.menu-label, .menu-foot { color: color-mix(in srgb, currentColor 66%, transparent); }
+.menu-label { margin: 0; font: 500 12px/18px var(--label); letter-spacing: 0.12em; text-transform: uppercase; }
+.menu-foot p { margin: 0; }
+/* the chapters: in a row, each with its short rule, and ink in it: those passed full, the one the page is at drawn
+   twice as thick, the next filling as the page nears it (src/bars.js sets --fill from the story every frame; without
+   it, the css fills what is passed and the one the page is at) */
+.rail { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 22px; }
+.rail a { --fill: 0; --thick: 1; position: relative; display: block; padding: 4px 0 4px 34px; font-size: 15px; line-height: 22px; letter-spacing: -0.01em; color: color-mix(in srgb, currentColor 66%, transparent); transition: color 0.4s ease; }
+.rail a:hover, .rail a:focus-visible, .rail a[aria-current] { color: inherit; }
+.rail :where(li:has(~ li a[aria-current])) a, .rail a[aria-current] { --fill: 1; }
+.rail a[aria-current] { --thick: 2; }
+.rail a::before, .rail a::after { content: ""; position: absolute; left: 0; top: 50%; width: 24px; height: 1px; background: var(--ink); transform-origin: 0 0; }
+.rail a::before { opacity: 0.32; }
+.rail a::after { transform: scale(var(--fill), var(--thick)); transition: transform 0.6s var(--glide); }
+.rail.is-driven a::after { transition: none; }      /* (the story's own follower is already smooth, and is written every frame) */
+
+/* ---------- the stage: a tall stretch of page with the scene pinned in it ---------- */
+.stage { position: relative; }
+.js .stage { height: 500vh; height: 500svh; }      /* story.js sets the exact length from its list of stops */
+.pin { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #06070b; }
+.js .pin { position: sticky; top: 0; min-height: 0; }      /* pinned, it is exactly one window tall, so nothing of it is ever below the fold */
+#lab { position: absolute; inset: 0; width: 100%; height: calc(100% - var(--bar)); display: block; touch-action: pan-y pinch-zoom; transition: opacity 0.5s ease; -webkit-user-select: none; user-select: none; }      /* a drag that starts on the scene never selects the page's text */
+.js.loading #lab { opacity: 0; }
+.poster { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.pin > picture { display: contents; }      /* (NIGHT: the still in a picture, so a page with no scripts takes the night's under the system's dark setting: laid out as the still alone) */
+.js .poster { display: none; }
+.mark { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; }
+
+.over-knob #lab { cursor: ns-resize; }
+.over-lamp #lab, .over-case #lab { cursor: pointer; }
+.over-ink #lab { cursor: grab; }
+.stirring #lab { cursor: grabbing; }
+
+/* ---------- the words beside the machines: one caption per stop of the story ---------- */
+.chapters { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* By day the page's words are ink, and ink takes the light of what it lies on: over the room they are in the
+   wall's sun and shadow as paint on that wall would be, and over the page they are simply dark. At night they
+   are pale and lie over the dark as they are. (No glow is put round any of them.) */
+html.js:not(.night, .dusk):not(.failed) .chapter[data-name="hero"], html.js:not(.night, .dusk):not(.failed) .nav { mix-blend-mode: multiply; }      /* (NIGHT: and not through a change of hour, html.dusk: let go of at its very start, while the ink is still all but black, rather than at its middle, where the words jumped from the wall's shade to themselves; one :not() for both, so the rule weighs what it did and site.css's on-ink rule still wins over Join's field) */
+/* The hero's caption is on the wall: main.js places it there every frame, at the wall's own scale. */
+@media (min-width: 761px) {
+  .js:not(.failed) .chapter[data-name="hero"] { left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+}
+/* Every caption is in the page all the time, one over another at its own place. The one that goes with the stop
+   the scroll is at has its lines risen into view; the others' lines wait out of sight below theirs, or have
+   left above. (Readers that do not use the eye meet them all, in order.) */
+.chapter {
+  --word: clamp(44px, 6.6vw, 104px);      /* the size of a chapter's own word */
+  position: absolute;
+  left: var(--edge);
+  top: 118px;
+  width: calc(100% - 2 * var(--edge));
+}
+/* A caption lies over the scene. Only the words of the one that is showing catch the pointer; everything else lets it through to the machines. */
+.js .chapter { pointer-events: none; }
+.js .chapter .ln { width: fit-content; }
+.js .chapter.is-on .ln { pointer-events: auto; }
+.js.loading .chapter { visibility: hidden; }
+.chapter p, .chapter h2 { margin: 0; }
+.chapter .say { font-size: 27px; line-height: 1.28; letter-spacing: -0.022em; }
+/* a chapter's own word or question: the largest type on the page, set tight as large type wants */
+.chapter h2 { margin: -0.04em 0 -0.02em -0.05em; font-size: var(--word); font-weight: 500; line-height: 1.25; letter-spacing: -0.032em; }
+.chapter .more { margin-top: 12px; font-size: 18px; line-height: 1.42; letter-spacing: -0.012em; }
+.chapter .no { font-size: 12.5px; line-height: 1.6; letter-spacing: 0.12em; }
+/* what a hand can do there: set apart from the reading text by a short rule */
+.chapter .touch { margin-top: 16px; font-size: 14.5px; line-height: 1.4; letter-spacing: -0.005em; }
+.chapter .touch .ln > span::before { content: ""; display: inline-block; width: 22px; height: 1px; margin: 0 10px 0.28em 0; background: currentColor; }
+.chapter em { font-style: italic; }
+/* the lab's four colours, for the machine that can be recoloured: a disc each, the one in use ringed */
+.swatches { display: flex; width: fit-content; gap: 2px; margin: 6px 0 0 24px; opacity: 0; transform: translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; }
+.chapter.is-on .swatches { opacity: 1; transform: none; transition: opacity 0.8s ease 0.75s, transform 0.95s var(--rise) 0.75s; }
+.swatches button { position: relative; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.chapter.is-on .swatches button { pointer-events: auto; }
+/* (a hairline of the ink round every disc: the yellow one is nearly the paper's own lightness) */
+.swatches button::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(22, 19, 15, 0.45); transition: transform 0.35s var(--rise), box-shadow 0.25s ease; }
+.swatches button:hover::before { transform: scale(1.18); }
+.swatches button[aria-pressed="true"]::before { box-shadow: inset 0 0 0 1px rgba(22, 19, 15, 0.45), 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
+.swatches button:focus-visible { outline-offset: -3px; }
+.tagline-small { display: none; }
+
+/* The captions of part two run across the top of the window, over the page of the screen the camera has gone
+   into: a chapter's word or question, and beside that its few lines, standing on the same line as the word (they
+   go under it where there is no room beside). The ink is let go under them, and goes round them (main.js). */
+.chapter.wide { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: clamp(28px, 4vw, 64px); }
+.chapter.wide .no { flex-basis: 100%; }
+/* (a chapter with no small label above its word leaves that line empty, so every chapter's word stands at the same height) */
+.chapter.wide:not(.aim) { padding-top: 20px; }
+/* the lines beside the word hang from the top of its capitals */
+.chapter.wide .deck { margin-top: calc(var(--word) * 0.28); }
+.chapter.wide .deck .more { margin-top: 0; }
+
+/* lines wait below, rise in, and leave upward; scrolling back reverses it */
+.chapter .ln > span { transform: translateY(190%); transition: transform 0.32s cubic-bezier(0.55, 0, 0.8, 0.2); }
+.chapter.is-past .ln > span { transform: translateY(-190%); }
+.chapter.is-on .ln > span { transform: none; transition: transform 0.95s var(--rise) calc(0.24s + var(--i, 0) * 75ms); }
+.js.loading .chapter.is-on .ln > span { transform: translateY(190%); }
+/* The words of part two are set over the page of the screen the camera goes into. They wait below until that page
+   has taken the window over (story.js sets `inside`), and go back down as the camera starts out of it again. */
+html.js:not(.inside):not(.failed) .chapter.wide.is-on .ln > span { transform: translateY(190%); transition: transform 0.3s cubic-bezier(0.55, 0, 0.8, 0.2); }
+html.js:not(.inside):not(.failed) .chapter.wide.is-on .swatches, html.js:not(.inside):not(.failed) .chapter.wide.is-on .more { opacity: 0; transition: opacity 0.2s ease; }
+/* Over that page they are ink on its paper, whatever the hour in the room; so is the navigation, which lies over it too. */
+.inside:not(.inhall):not(.beyond) .nav, .inside .chapters, .inside:not(.inhall) .foot { --ink: rgb(22, 19, 15); --paper: rgb(246, 243, 236); --rule: rgba(22, 19, 15, 0.16); color: var(--ink); }
+/* (Past the stage the navigation is only there while it holds the keyboard's focus, and is the page's own colour
+   again. At night that is pale, and the last of the bright screen is still leaving under it: it stands on a band
+   of the page's dark paper, which cannot be seen over the dark sections that follow.) */
+html.night.beyond .nav:has(:focus-visible) { background: var(--paper); box-shadow: 0 0 0 12px var(--paper); }
+/* On the way in the screen passes under the navigation: first the black face round it, then its bright page. A copy
+   of the navigation in the other ink (main.js makes it, and cuts it to the model's own outlines every frame) lies
+   over it for that stretch. At night the navigation is pale and the copy dark, seen only where the page is under
+   it. By day the navigation is dark and the copy pale, seen only over the black face. In a narrow window the foot
+   lies over the picture too, and has a copy of the same kind (see the small screens' rules). */
+.nav.shade, .foot.shade { display: none; color: rgb(22, 19, 15); }
+html.js:not(.night):not(.failed) .nav.shade, html:not(.night) .foot.shade { color: rgb(241, 236, 228); mix-blend-mode: normal; }
+.nav.shade > *, .foot.shade > * { pointer-events: none; }
+/* (the copies are in the page whenever the scene is live, cut away to nothing until they are wanted: see shadeOf() in main.js) */
+html.js.live:not(.failed):not(.shot) .nav.shade { display: flex; }
+/* (the link that has the keyboard's focus shows its ring and its line in the copy too: main.js marks it) */
+.nav.shade a.has-focus { outline: 2px solid currentColor; outline-offset: 2px; }
+/* (a copy is in the page from the moment the scene is live, long after the page opened: it is set straight down, not
+   risen or drawn again, so that what of it is cut in matches the original) */
+html.js .nav.shade *, html.js .foot.shade, html.js .foot.shade * { animation: none; }
+/* (and its copy of the menu is never shown, open or not, whatever the menu was doing when the copy was made) */
+.nav.shade .menu { display: none; }
+/* In the lab the words of each stop are printed on the panel at its station: main.js maps the caption's box (1000
+   pixels across, as tall as the panel is for its width) onto the panel's corners in the picture, every frame, and set
+   to the panel's own measure. Where that would draw them too small (a small window, a far panel) they lie on a card
+   of the page's paper at the foot of the window instead (.on-card), as they always do in a narrow window. */
+html.js.inhall:not(.failed) .chapter.wide { left: 0; top: 0; width: 1000px; height: var(--ph, 400px); padding: 58px 66px; box-sizing: border-box;
+  transform-origin: 0 0; --word: 104px; align-content: flex-start; }
+html.js.inhall:not(.failed) .chapter.wide .more { font-size: 36px; line-height: 1.3; }
+html.js.inhall:not(.failed) .chapter.wide .no { font-size: 24px; }
+html.js.inhall:not(.failed) .chapter.wide .touch { font-size: 28px; margin-top: 18px; }
+html.js.inhall:not(.failed) .chapter.wide .deck { margin-top: 10px; }
+html.js.inhall:not(.failed) .chapter.wide:not(.on-card) .swatches button { width: 64px; height: 64px; }
+html.js.inhall:not(.failed) .chapter.wide:not(.on-card) .swatches button::before { inset: 16px; }
+html.js.inhall:not(.failed) .chapter.wide.on-card { left: var(--edge); right: auto; top: auto; bottom: 76px; width: min(560px, calc(100% - 2 * var(--edge))); height: auto;
+  padding: 22px 26px 24px; transform: none; background: rgb(246, 243, 236); border-radius: 2px; --word: 46px; font-size: 17px; }
+html.js.inhall:not(.failed) .chapter.wide.on-card .more { font-size: 17px; }
+html.js.inhall:not(.failed) .chapter.wide.on-card .no { font-size: 12px; }
+html.js.inhall:not(.failed) .chapter.wide.on-card .touch { font-size: 14.5px; margin-top: 12px; }
+html.js.inhall:not(.failed) .chapter.wide.on-card:not(.is-on) { opacity: 0; transition: opacity 0.3s ease; }
+html.js.inhall:not(.inside):not(.failed) .chapter.wide.on-card { opacity: 0; transition: none; }      /* (before the words are due, the card is simply not there: no paper fades over the lab on the way in) */
+html.js.inhall.inside:not(.failed) .chapter.wide.on-card.is-on { opacity: 1; transition: opacity 0.5s ease 0.1s; }
+/* A narrow window has no room for words on a panel: the lab has the whole window and each stop's words lie on a
+   card of the page's paper at its foot. */
+@media (max-width: 760px) {
+  html.js.inhall:not(.failed) .chapter.wide { left: 12px; right: 12px; top: auto; bottom: calc(var(--foot-top, 92px) + 12px); width: auto; height: auto; padding: 18px 20px 20px; transform: none;
+    background: rgb(246, 243, 236); border-radius: 2px; --word: clamp(30px, 9vw, 44px); font-size: 16px; }
+  html.js.inhall:not(.failed) .chapter.wide .more { font-size: 15.5px; }
+  html.js.inhall:not(.failed) .chapter.wide .no { font-size: 11.5px; }
+  html.js.inhall:not(.failed) .chapter.wide .touch { font-size: 13.5px; margin-top: 10px; }
+  html.js.inhall:not(.failed) .chapter.wide:not(.is-on), html.js.inhall:not(.inside):not(.failed) .chapter.wide { opacity: 0; transition: opacity 0.3s ease; }
+  html.js.inhall.inside:not(.failed) .chapter.wide.is-on { opacity: 1; transition: opacity 0.5s ease 0.1s; }
+}
+.chapter .act { font: inherit; color: inherit; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.chapter .act:hover { text-decoration-thickness: 2px; }
+.chapter .act:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }      /* (inside the line's own clip, which would cut a ring drawn outside it) */
+/* The room's own words leave as the camera sets off for the screen (`away`), and are back when it returns. */
+.words-off .chapter[data-name="hero"].is-on .ln > span { transform: translateY(-190%); transition: transform 0.32s cubic-bezier(0.55, 0, 0.8, 0.2); }      /* (words-off: story.js, `away` for the caption alone) */
+/* (the sheet of paper under the room in a narrow window: see the small screens' rules) */
+.under { display: none; }
+/* in the opening the screens write the tagline first; the page's own words wait for them */
+.opening .chapter.is-on .ln > span { transition-delay: calc(3.7s + var(--i, 0) * 110ms); }
+
+/* ---------- the foot: no strip of its own, so the room runs to the window's edge. The notice stands in its lower left
+   corner and the hour in its lower right, as the wordmark and the menu's button stand in the upper two: the room in a
+   frame of four corners. At night they are pale ink on the dark room as they are (14 to 18 : 1, measured). By day the
+   bench under them is too much of a middle tone for any ink to hold 4.5 : 1 on it, so there each stands on a small
+   slip of the page's paper, which fades away as the light goes. The notice's second sentence a step quieter; the hour
+   set as the chapter's name is, in the wordmark's face. As the page opens they rise into place, and every line the
+   hour's place is given, the hour itself or a line the page says, rises into it. (The chapters are in the menu now,
+   and in the ring of its button.) ---------- */
+.foot {
+  position: absolute;
+  z-index: 2;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  column-gap: 32px;
+  font-size: 12.5px;
+  line-height: 17px;
+  letter-spacing: 0.005em;
+}
+.foot p { margin: 0; }
+.note, .now { position: relative; padding: 7px 11px 8px; margin: -7px -11px -8px; border-radius: 1px; transition: background-color 0.6s ease; }
+@media (min-width: 761px) {
+  html.js:not(.night):is(:not(.inside), .inhall):not(.failed) .foot:not(.shade) .note,
+  html.js:not(.night):is(:not(.inside), .inhall):not(.failed) .foot:not(.shade) .now { background: var(--paper); }
+}
+/* (in the lab a narrow window's foot lies over the scene too: the same paper behind its words by day) */
+@media (max-width: 760px) {
+  html.js:not(.night).inhall:not(.failed) .foot:not(.shade) .note,
+  html.js:not(.night).inhall:not(.failed) .foot:not(.shade) .now { background: var(--paper); }
+}
+.note > span { display: block; }
+.note > span + span { color: color-mix(in srgb, currentColor 66%, transparent); }
+.stopped { flex: 1; }
+.now { text-align: right; }
+.hint, .clock { display: inline-block; }
+.clock { font: 500 11px/17px var(--label); letter-spacing: 0.12em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.hint:not(:empty) + .clock { display: none; }      /* a line the page says (what a press did, or why it did nothing) takes the hour's place while it is there */
+.js .note { animation: bar-in 1.2s var(--glide) 0.5s backwards; }
+.js .wake-read { animation: bar-in 1.2s var(--glide) 0.6s backwards; }
+.js .clock { animation: bar-in 1s var(--glide) 0.1s backwards; }
+.js .hint:not(:empty) { animation: bar-in 0.8s var(--glide) backwards; }
+.wake-read { font-variant-numeric: tabular-nums; }      /* (by class, so the foot's copy in the other ink sets its figures the same) */
+
+/* the one-word label by a knob or a lamp */
+.tip {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  margin: -26px 0 0 0;
+  padding: 3px 9px 4px;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.tip.is-on { opacity: 1; }
+/* a still made with tools/shot.cjs shows the scene alone */
+.shot .nav, .shot .chapters, .shot .foot, .shot .tip { display: none; }
+
+/* The tagline lives on the three screens. It stays in the page for readers, search and anyone without the canvas. */
+.tagline, .quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* for keyboards: a way past the scene, unseen until it has the focus */
+.skip { position: absolute; z-index: 6; left: var(--edge); top: 8px; padding: 6px 12px 7px; border: 1px solid var(--ink); border-radius: 2px; background: var(--paper); color: var(--ink); line-height: 1.3; text-decoration: none; opacity: 0; pointer-events: none; }
+.skip:focus-visible { opacity: 1; pointer-events: auto; }
+/* the same controls as the knobs and lamps, for keyboards: unseen until one has the focus */
+.models { list-style: none; margin: 0; padding: 0; }
+.js.in-site:not(.failed) .models { visibility: hidden; }      /* (inside the screen the room's machines are not in the picture: their controls leave the tab order too) */
+.models button {
+  position: absolute;
+  z-index: 4;
+  left: var(--edge);
+  bottom: 64px;
+  padding: 6px 12px 7px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.3;
+  opacity: 0;
+  pointer-events: none;
+}
+.models button:focus-visible { opacity: 1; pointer-events: auto; }
+
+/* ---------- the sections still to come ---------- */
+.next {
+  min-height: 56vh;
+  padding: 96px var(--edge);
+  border-top: 1px solid var(--rule);
+  transition: opacity 1s ease, transform 1.1s var(--rise);
+}
+.js:not(.failed) .next:not(.seen) { opacity: 0; transform: translateY(36px); }      /* (only while the scene's own code is there to bring them up) */
+.next h2 { margin: 0 0 0 -0.04em; font-size: clamp(40px, 6vw, 84px); font-weight: 500; line-height: 1.25; letter-spacing: -0.03em; }
+.next p { margin: 14px 0 0; font-size: 19px; line-height: 1.45; max-width: 34em; }
+
+/* ---------- the last lines of the page: whose it is, and where its pictures and type come from ---------- */
+.credits { padding: 40px var(--edge) 56px; border-top: 1px solid var(--rule); font-size: 13.5px; line-height: 1.5; }
+.credits p { margin: 0 0 6px; max-width: 62em; }
+
+/* ---------- when the live scene cannot run (no scripts, no WebGL, a failed download): an ordinary page ---------- */
+html:not(.js) .stage, .failed .stage { height: auto; }
+html:not(.js) .pin, .failed .pin { position: relative; height: auto; min-height: 0; overflow: visible; background: var(--paper); padding-bottom: 40px; }
+html:not(.js) .poster, .failed .poster { position: relative; display: block; height: auto; }
+html:not(.js) #lab, .failed #lab,
+html:not(.js) .menu-toggle, html:not(.js) .now-name,
+html:not(.js) .now, .failed .now,
+html:not(.js) .tip, .failed .tip,
+html:not(.js) .models, .failed .models,
+html:not(.js) .swatches, .failed .swatches,
+html:not(.js) .touch, .failed .touch,
+.failed .foot.shade { display: none; }      /* (the lines that say what a hand can do have nothing to act on here) */
+html:not(.js) .chapters, .failed .chapters { position: static; padding: 48px var(--edge) 0; display: grid; gap: 44px; max-width: 660px; }
+html:not(.js) .chapter, .failed .chapter { position: static; display: block; width: auto; visibility: visible; pointer-events: auto; }
+html:not(.js) .chapter.wide .deck, .failed .chapter.wide .deck { margin: 12px 0 0; }
+html:not(.js) .chapter.wide, .failed .chapter.wide { padding-top: 0; }
+html:not(.js) .chapter h2, .failed .chapter h2 { margin: 0; font-size: clamp(32px, 4.4vw, 54px); font-weight: 500; }
+html:not(.js) .chapter .say, .failed .chapter .say, html:not(.js) .chapter .more, .failed .chapter .more { opacity: 1; }
+html:not(.js) .chapter .ln > span, .failed .chapter .ln > span { transform: none; }
+html:not(.js) .chapter .ln, .failed .chapter .ln { display: inline; overflow: visible; padding: 0; margin: 0; }
+html:not(.js) .chapter .ln > span, .failed .chapter .ln > span { display: inline; }
+html:not(.js) .foot, .failed .foot { position: static; display: block; height: auto; padding: 44px var(--edge) 0; background: none; border: 0; mix-blend-mode: normal; }
+/* (without scripts the menu cannot be opened: its sections stand in the bar instead, as plain links) */
+html:not(.js) .menu { display: contents; }
+html:not(.js) .menu-top, html:not(.js) .menu-base, html:not(.js) .panel-note { display: none; }
+html:not(.js) .sheet { position: static; display: flex; gap: 28px; margin-left: auto; perspective: none; }
+html:not(.js) .panel { position: static; display: block; width: auto; height: auto; padding: 6px 0; border: 0; background: none; transform: none; }
+html:not(.js) .panel::before, html:not(.js) .panel::after { display: none; }
+html:not(.js) .panel > span { opacity: 1; transform: none; }
+html:not(.js) .panel-name { font-size: 15px; font-weight: 500; line-height: 22px; letter-spacing: -0.01em; }
+
+
+/* ---------- a short window (a phone on its side, a zoomed-in page): everything a size smaller, so it all fits one window ---------- */
+@media (max-height: 560px) and (min-width: 761px) {
+  .nav { top: 20px; }
+  .menu-top { top: 20px; }
+  .menu-base { bottom: 16px; row-gap: 8px; }
+  .panel { padding-top: 88px; }
+  .foot { bottom: 16px; font-size: 12px; line-height: 16px; }
+  .chapter { top: 62px; }
+  .chapter .say { font-size: 20px; }
+  .chapter { --word: clamp(30px, 11vh, 60px); }
+  .chapter .more { margin-top: 6px; font-size: 16px; }
+  .chapter .touch { margin-top: 8px; font-size: 13.5px; }
+
+  .chapter[data-name="hero"] .touch { display: none; }      /* (no room for it beside the machines) */
+}
+
+/* ---------- small screens: in the room the machines have the upper half of the window and the words the lower,
+   on a sheet of the page's paper (.under). As the camera goes into the screen that sheet draws back (story.js
+   moves it), and the screen's page has the whole window, with part two's words over it as on a wide screen. ---------- */
+@media (max-width: 760px) {
+  :root { --edge: 22px; --bar: 0px; }
+  .js .pin { background: var(--paper); }
+  .js .wake { height: 50%; bottom: auto; }
+  .js:not(.failed) .under { display: block; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 50%; background: var(--paper); will-change: transform; }
+  .nav { top: 22px; }
+  .wordmark { font-size: 14.5px; line-height: 21px; }
+  .menu-toggle { height: 33px; gap: 10px; font-size: 14.5px; line-height: 21px; }
+  .ring-wrap { width: 28px; height: 28px; }
+  .now-name { margin-right: 18px; }
+  /* the menu on a phone: the notice and the hour at the foot (the chapters are in the bar's own name there) */
+  .menu-top { top: 22px; height: 33px; }
+  .menu-base { bottom: 18px; }
+  .menu-chapters { display: none; }
+  .menu-foot { flex-direction: column; row-gap: 2px; font-size: 12.5px; line-height: 17px; }
+  html:not(.js) .sheet { gap: 20px; }
+  html:not(.js) .panel-name { font-size: 14.5px; line-height: 21px; }
+  html:not(.js) .panel:nth-child(n + 3) { display: none; }
+  .chapter { top: calc(50% + 20px); width: calc(100% - 2 * var(--edge)); }
+  .js:not(.failed) .chapter.wide { top: 76px; }
+  .words-off .chapter[data-name="hero"].is-on .say { opacity: 0; transition: opacity 0.25s ease; }
+  html.js.live:not(.failed):not(.shot) .foot.shade { display: grid; }      /* the foot's copy in the other ink: seen on the way in, where the first cannot be read */
+  .chapter.wide { display: block; padding-top: 0; }
+  .chapter.wide .deck { margin-top: 0; }
+  .chapter.wide .deck .more { margin-top: 8px; }
+  .tagline-small { display: block; font-size: clamp(28px, 8.2vw, 38px); font-weight: 500; line-height: 1.25; letter-spacing: -0.03em; }
+  .chapter .say { margin-top: 12px; font-size: 18px; }
+  /* on a phone the lines of a caption run on as one paragraph and come in together */
+  .chapter .say .ln, .chapter .more .ln { display: inline; overflow: visible; padding: 0; margin: 0; }
+  .chapter .say .ln > span, .chapter .more .ln > span { display: inline; }
+  .chapter .say, .chapter .more { opacity: 0; transition: opacity 0.35s ease; }
+  .chapter.is-on .say, .chapter.is-on .more { opacity: 1; transition: opacity 0.9s ease 0.45s; }
+  .opening .chapter.is-on .say { transition-delay: 3.9s; }
+  .chapter h2 { margin: 2px 0 0 -0.04em; font-size: 34px; font-weight: 500; }
+  .chapter .more { font-size: 17px; margin-top: 8px; }
+  .chapter .touch { margin-top: 12px; font-size: 14.5px; }
+  /* the notice and the hour stand at the foot of the paper under the room, which is ground enough: the notice, and
+     the hour on a line of its own under it (so that a longer line said in its place never makes the foot jump) */
+  .foot { bottom: 14px; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .tip { display: none; }
+  .note, .now { padding: 0; margin: 0; }
+  .now { justify-self: start; text-align: left; }
+  .wordmark { padding-block: 2px; }      /* (a target of at least 24 px, inside the bar's own height) */
+  .next { padding: 64px var(--edge); }
+}
+/* ... (on a phone held upright the menu's panels are rows, unfolding downward from the bar: the first reaches up under
+   the bar and the last down under the notice and the hour, so that every row has the same height for its name; the
+   name is set no larger than that height allows. src/bars.js asks the same question. On a phone on its side, or a
+   page zoomed far in, the panels stay columns, set smaller below.) */
+@media (max-width: 760px) and (min-height: 421px) {
+  .sheet { perspective-origin: 50% 0%; }
+  .panel { --row: calc((100% - 138px) / 5); top: 0; left: 0; right: 0; bottom: auto; width: auto; height: var(--row); padding: 14px var(--edge) 0; border-left: 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); transform-origin: 50% 0; transform: rotateX(90deg); }
+  .panel:first-child { height: calc(62px + var(--row)); padding-top: 76px; border-top: 0; }
+  .panel:last-child { height: calc(var(--row) + 76px); }      /* (room for the notice in two lines and the hour under it) */
+  .sheet.is-flat .panel { top: calc(62px * min(var(--i), 1) + var(--i) * var(--row)); right: 0; }
+  .panel-name { font-size: clamp(24px, min(9vw, 16vh - 38px), 48px); font-size: clamp(24px, min(9vw, 16svh - 38px), 48px); }
+  .panel-note { margin-top: 2px; max-width: none; }
+}
+@media (max-width: 760px) and (max-height: 420.98px) {      /* (up to the rows' 421px, a zoomed page's height being fractional) */
+  .panel { padding: 70px 14px 0; }
+  .panel-name { font-size: clamp(18px, 3.6vw, 24px); }
+}
+/* ... (on a short phone the menu's rows keep their names and drop their notes, so that nothing meets the foot) */
+@media (max-width: 760px) and (max-height: 700px) {
+  .panel-note { display: none; }
+}
+/* ... (where the window is so narrow that the wordmark and the button fill the bar, the chapter's name steps out) */
+@media (max-width: 479px) {
+  .now-name { display: none; }
+  .menu-toggle { margin-left: auto; }
+}
+/* ... and where such a window is short as well (a small phone on its side, a page zoomed far in), the room's words
+   are set smaller and closer, so that they end above the notice and the hour */
+@media (max-width: 760px) and (max-height: 520px) {
+  .chapter { top: calc(50% + 10px); }
+  .tagline-small { font-size: 24px; }
+  .chapter .say { margin-top: 6px; font-size: 15px; }
+  .chapter[data-name="hero"] .touch { display: none; }
+  .foot { bottom: 8px; }
+}
+/* ... and in the shortest of them (a page zoomed in four times over) only what must be read is kept: the tagline
+   and the notice in the room; inside, a chapter's word and its lines */
+@media (max-width: 760px) and (max-height: 300px), (max-width: 480px) and (max-height: 360px) {
+  .js:not(.failed) .chapter[data-name="hero"] .say, html.js:not(.loading):not(.failed) .foot .now { display: none; }
+  .js:not(.failed) .chapter.wide { top: 58px; }
+  .js:not(.failed) .chapter.wide .no, .js:not(.failed) .chapter.wide .touch { display: none; }
+  .js:not(.failed) .chapter h2 { font-size: 24px; }
+  .js:not(.failed) .chapter .more, .js:not(.failed) .chapter.wide .deck .more { margin-top: 4px; font-size: 14px; }
+  .panel { padding: 62px 6px 0; }
+  .panel-name { font-size: 13px; }
+}
+
+/* In a forced-colours mode (Windows high contrast) the rules drawn as filled boxes, the underline, the menu's
+   strokes and the chapters' marks, are drawn in the system's own text colour, so that none of them is lost. */
+@media (forced-colors: active) {
+  .burger i, .panel-name::after, .rail a::before, .rail a::after { forced-color-adjust: none; background: CanvasText; }
+  html.js:not(.night, .dusk):not(.failed) .nav, html.js:not(.night, .dusk):not(.failed) .chapter[data-name="hero"] { mix-blend-mode: normal; }      /* (as strong as the rule that multiplies them, and later) */
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation: none !important; }
+}

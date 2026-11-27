@@ -1,0 +1,680 @@
+/* Inside the middle machine's screen: the site (src/site.js sets it in motion). See BUILD-PLAN-inside.md.
+   Without scripts (or if the scene fails) it is an ordinary page of Thinking Machines' text, in order.
+   Everything is set on one 12-column grid (--step: a column and its gutter), from the navigation's own edge. */
+
+@font-face { font-family: 'Anton'; src: url(../assets/fonts/Anton-latin.woff) format('woff'); font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(../assets/fonts/SourceSerif4-latin.woff) format('woff'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(../assets/fonts/SourceSerif4-Italic-latin.woff) format('woff'); font-weight: 400 600; font-style: italic; font-display: swap; }
+
+:root {
+  --s-paper: rgb(246, 243, 236); --s-ink: rgb(22, 19, 15);
+  --s-red: #EF402C; --s-amber: #FFCE52; --s-azure: #0387E7;
+  --s-world: rgb(3, 4, 6);                                                           /* the dark inside Foundations' ball, at the window's top and foot (dive_found.js) */
+  --caps: 'Instrument Serif', Georgia, serif; --serif: 'Geist', 'Archivo', sans-serif; --tag: 'Geist Mono', 'Chakra Petch', monospace; --display: 'Instrument Serif', Georgia, serif;
+  --cap-size: clamp(52px, 12vw, 210px); --statement: clamp(30px, min(3.1vw, 5.4vh), 46px); --read: clamp(19px, 1.45vw, 23px);
+  --gut: var(--edge, 56px); --gap: 24px; --expo: cubic-bezier(0.16, 1, 0.3, 1);      /* (the site keeps to the navigation's own left edge) */
+  --step: calc((100vw - 2 * var(--gut) + var(--gap)) / 12);                          /* one column and its gutter */
+  --top-band: 104px;                                                                 /* where each section's index row stands, under the navigation */
+}
+
+/* ---------- the plain page ---------- */
+.site { color: var(--s-ink); font: 400 var(--read)/1.5 var(--serif); font-optical-sizing: auto; }
+.site section { padding: 64px var(--gut); }
+.site h2 { margin: 0 0 0.4em; font-weight: 400; }
+.site p { margin: 0 0 1em; max-width: 34em; }
+.site em { font-style: italic; }
+.site a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.site a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+.site .caps { font: 400 var(--cap-size)/0.9 var(--caps); text-transform: uppercase; letter-spacing: 0.004em; }
+.site .cl { display: block; overflow: hidden; padding: 0.31em 0; margin: -0.31em 0; }      /* each line of caps in its own mask, as tall as the face's own box (ascent and descent), so nothing of a glyph is ever cut */
+.site .cl > span { display: block; }
+.site .wordmark-big { font: 400 clamp(56px, 8vw, 140px)/1.04 var(--caps); letter-spacing: 0.004em; text-transform: uppercase; }
+.site .wm-line { display: block; }
+.site .statement, .site .soak, .site .who { font-size: var(--statement); line-height: 1.14; letter-spacing: -0.012em; max-width: 15em; }
+.site .handoff, .site .orbit, .site .s-out,
+.site .ix, .site .shot, .site .numeral, .site .mq, .site .s-band, .site .cue, .site .deck-n, .site .pk, .site .bl-arrow { display: none; }
+.site .num { font-family: var(--caps); }
+
+/* ---------- inside the scene ---------- */
+/* (out of the screen the site is clear rather than hidden, so screen readers and the Tab key still reach its words: a link
+   given the focus scrolls the page to it, which takes the camera inside) */
+.js:not(.failed) .site { position: absolute; left: 0; right: 0; z-index: 3; pointer-events: none; opacity: 0; }
+.js.in-site:not(.failed) .site { opacity: 1; }
+.js.in-site:not(.failed) .site a, .js.in-site:not(.failed) .site button { pointer-events: auto; }
+.js:not(.failed) .site section { padding: 0; position: relative; }
+.js:not(.failed) .site p { margin: 0; }
+.js:not(.failed) .pin-box { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* the index: each section's number, its name and a hairline running to the window's edge (aria-hidden). In a pinned
+   colour the hairline fills as the section is read, and its end carries the section's count. */
+.js:not(.failed) .site .ix { display: flex; position: relative; z-index: 2; align-items: center; column-gap: 14px; height: 20px; font: 500 11px/20px var(--tag); letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
+.js:not(.failed) .ix-n { letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.js:not(.failed) .ix-rule { position: relative; display: block; flex: 1 1 auto; height: 1px; background: color-mix(in srgb, currentColor 26%, transparent); transform-origin: 0 50%; }
+.js:not(.failed) .ix-rule > i { position: absolute; inset: 0; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }
+.js:not(.failed) .ix-end { font-variant-numeric: tabular-nums; }
+.js:not(.failed) .ix-end b { font-weight: 500; }
+.js:not(.failed) .ix-end .ix-m { opacity: 0.34; transition: opacity 0.5s ease; }
+.js:not(.failed) .ix-end .ix-m.is-on { opacity: 1; }
+.js:not(.failed) .ix > span { opacity: 0; transform: translate3d(0, 9px, 0); transition: opacity 0.3s ease, transform 0.4s ease; }
+.js:not(.failed) .ix > .ix-rule { transform: scaleX(0); transition: transform 0.4s ease; }
+.js:not(.failed) .ix.is-in > span { opacity: 1; transform: none; transition: opacity 0.9s ease 0.2s, transform 1.1s var(--expo) 0.2s; }
+.js:not(.failed) .ix.is-in > .ix-name { transition-delay: 0.28s; }
+.js:not(.failed) .ix.is-in > .ix-end { transition-delay: 0.5s; }
+.js:not(.failed) .ix.is-in > .ix-rule { transform: none; transition: transform 1.5s var(--expo) 0.1s; }
+
+/* the photographs: tilted cards floating at their own depths where the words leave the window empty (site.js moves
+   each one: parallax and a slow drift; under the pointer one straightens and lifts) */
+.js:not(.failed) .k-ink img, .js:not(.failed) .k-mono img { filter: grayscale(1) contrast(1.06); }      /* (the inks of these are a deep petrol: neutral ink on the paper) */
+
+/* the hand-over: the page's words (a copy laid exactly over the screen's, in page pixels: site.js gives it the
+   page's place in the window), then THINKING MACHINES rolling in, then the statement */
+.js:not(.failed) .s-hero { height: 250vh; }
+.js:not(.failed) .handoff { display: block; position: fixed; left: 0; top: 0; width: 1600px; height: 1280px; margin: 0; max-width: none; font-family: 'Archivo', sans-serif; font-kerning: none; color: var(--ho-ink, rgb(6, 6, 6)); transform-origin: 0 0; pointer-events: none; visibility: hidden; }
+.js:not(.failed) .ho-mask { position: absolute; left: 0; width: 1600px; overflow: hidden; }
+.js:not(.failed) .ho-move { position: absolute; inset: 0; will-change: transform; }
+.js:not(.failed) .ho-move > i { position: absolute; top: 0; font-style: normal; line-height: 1; white-space: pre; }
+/* the wordmark across the whole measure (site.js fits its size to the width) */
+.js:not(.failed) .wordmark-big { position: absolute; left: var(--gut); top: 12vh; margin: 0; font-size: 8.9vw; white-space: nowrap; }
+.js:not(.failed) .wm-line { display: inline; white-space: nowrap; }
+.js:not(.failed) .wm-line + .wm-line { margin-left: 0.3em; }
+.js:not(.failed) .wm-line .ch { display: inline-block; overflow: hidden; vertical-align: top; line-height: 1.25; margin: -0.14em 0; padding: 0.14em 0; }      /* (the mask holds Anton's whole box) */
+.js:not(.failed) .wm-line .ch > i { display: inline-block; font-style: normal; transform: translate3d(0, 108%, 0); transition: transform 0.55s cubic-bezier(0.55, 0, 0.8, 0.2) calc(var(--d, 0s) * 0.4); }
+.js:not(.failed) .wordmark-big.is-in .ch > i { transform: none; transition: transform 1.25s var(--expo) var(--d, 0s); }
+.js:not(.failed) .s-hero .ix-hero { position: absolute; left: var(--gut); right: var(--gut); top: 43vh; }
+.js:not(.failed) .s-hero .statement { position: absolute; left: calc(var(--gut) + 3 * var(--step)); top: calc(43vh + 58px); width: calc(7 * var(--step) - var(--gap)); max-width: none; }
+/* the cue to scroll: a hairline with ink running down it (aria-hidden) */
+.js:not(.failed) .site .cue { display: flex; position: absolute; right: var(--gut); bottom: 112px; flex-direction: column; align-items: center; row-gap: 14px; font: 500 10px/14px var(--tag); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0; transition: opacity 0.4s ease; }
+.js:not(.failed) .cue > span { margin-right: -0.22em; }
+.js:not(.failed) .cue > i { position: relative; display: block; width: 1px; height: 72px; overflow: hidden; background: color-mix(in srgb, currentColor 20%, transparent); }
+.js:not(.failed) .cue > i > i { position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: currentColor; transform: translate3d(0, -100%, 0); animation: cue 2.6s var(--expo) infinite; }
+.js:not(.failed) .statement.is-in ~ .cue { opacity: 1; transition: opacity 1.2s ease 1.6s; }
+@keyframes cue { 0% { transform: translate3d(0, -100%, 0); } 70%, 100% { transform: translate3d(0, 100%, 0); } }
+
+/* lines set by site.js, each in its own mask (with room below for the serif's descenders) */
+.js:not(.failed) .ln2 { display: block; }
+.js:not(.failed) .ln2 > span { display: block; }
+.js:not(.failed) .statement .ln2 { overflow: hidden; padding: 0.04em 0 0.2em; margin: -0.04em 0 -0.2em; }
+.js:not(.failed) .statement .ln2 > span { transform: translate3d(0, 110%, 0); transition: transform 0.45s cubic-bezier(0.55, 0, 0.8, 0.2); }
+.js:not(.failed) .statement.is-in .ln2 > span { transform: none; transition: transform 1.2s var(--expo) calc(0.42s + var(--i, 0) * 0.07s); }
+
+/* the gaps: on the grid, its index row over it; the ink soaks into each line, left to right, as it is scrolled */
+.js:not(.failed) .site .s-gaps { padding: 40vh var(--gut) 34vh; }
+.js:not(.failed) .s-gaps .ix { margin-bottom: 7vh; }
+.js:not(.failed) .site .s-gaps .soak { margin-left: calc(3 * var(--step)); width: calc(7 * var(--step) - var(--gap)); max-width: none; font-size: clamp(30px, 3.45vw, 54px); line-height: 1.13; letter-spacing: -0.014em; }
+.js:not(.failed) .soak .ln2 > span { background: linear-gradient(90deg, var(--s-ink) calc(var(--k, 0%) * 1.16 - 12%), rgba(22, 19, 15, 0.16) calc(var(--k, 0%) * 1.16 - 2%)); -webkit-background-clip: text; background-clip: text; color: transparent; }      /* (a soft edge, so the ink soaks in rather than wipes) */
+
+/* who: the paragraph, and the projects' cards going round it */
+.js:not(.failed) .s-who { height: 280vh; }
+.js:not(.failed) .s-who .ix { position: absolute; left: var(--gut); right: var(--gut); top: var(--top-band); }
+.js:not(.failed) .s-who .who { position: absolute; left: var(--gut); top: 64px; bottom: 0; height: max-content; margin: auto 0; width: calc(6 * var(--step) - var(--gap)); max-width: 14.2em; }
+.js:not(.failed) .s-who .who a { background: linear-gradient(var(--front, var(--s-red)), var(--front, var(--s-red))) 0 88% / 0% 0.3em no-repeat; transition: background-size 0.7s var(--expo); }
+.js:not(.failed) .s-who .who a.is-front { background-size: 100% 0.3em; }
+.js:not(.failed) .orbit { display: block; position: absolute; inset: 0; pointer-events: none; }
+.js:not(.failed) .card { position: absolute; left: 0; top: 0; display: grid; gap: 14px; padding: 26px 30px 24px; min-width: 310px; border-radius: 6px; color: var(--s-ink); will-change: transform; backface-visibility: hidden; }
+.js:not(.failed) .card b { font: 400 34px/1.05 var(--display); letter-spacing: -0.01em; white-space: nowrap; }
+.js:not(.failed) .card i { font: 500 11px/1.4 var(--tag); font-style: normal; letter-spacing: 0.14em; text-transform: uppercase; }
+.k-product { background: var(--s-red); } .k-weights { background: var(--s-amber); } .k-source { background: var(--s-azure); }
+/* the deck's counter and its key (aria-hidden) */
+.js:not(.failed) .site .deck-n { display: grid; position: absolute; left: calc(72% - 230px); top: calc(50% + 162px); grid-template-columns: auto auto 1fr; align-items: baseline; column-gap: 8px; row-gap: 10px; font: 500 11px/16px var(--tag); letter-spacing: 0.16em; text-transform: uppercase; opacity: 0; transition: opacity 0.6s ease; }
+.js:not(.failed) .deck-n.is-in { opacity: 1; }
+.js:not(.failed) .deck-n b { font: 400 46px/1.1 var(--caps); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+.js:not(.failed) .deck-n .dn-key { grid-column: 1 / -1; display: flex; align-items: center; column-gap: 8px; opacity: 0.7; }
+.js:not(.failed) .deck-n .dn-key i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-left: 8px; }
+.js:not(.failed) .deck-n .dn-key i:first-child { margin-left: 0; }
+
+/* between the mission and the chapters: the four headings in outline caps, running across the page; the scroll's
+   speed carries them on and leans them (site.js) */
+.js:not(.failed) .site .s-band { display: block; position: relative; padding: 26vh 0 34vh; pointer-events: none; }
+.js:not(.failed) .band-row { position: relative; overflow: hidden; }
+.js:not(.failed) .mq-track { display: flex; width: max-content; will-change: transform; }
+.js:not(.failed) .mq-track > span { flex: none; display: block; padding: 0.18em 0.34em 0.18em 0; font: 400 clamp(56px, 6.4vw, 104px)/1.16 var(--caps); text-transform: uppercase; letter-spacing: 0.006em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--s-ink) 40%, transparent); }
+.js:not(.failed) .band-row .mq-track > span { font-size: clamp(84px, 13.5vw, 230px); line-height: 1.12; padding-block: 0.2em; padding-right: 0.5em; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--s-ink) 78%, transparent); }
+.js:not(.failed) .band-row.band-fill .mq-track > span { font-size: clamp(52px, 6.6vw, 112px); color: var(--s-ink); -webkit-text-stroke: 0; }
+.js:not(.failed) .band-row + .band-row { margin-top: -2vh; }
+.js:not(.failed) .mq-track sup { display: inline-block; margin-left: 0.16em; font: 500 max(11px, 0.085em)/1 var(--tag); letter-spacing: 0.12em; vertical-align: top; color: var(--s-ink); -webkit-text-stroke: 0; transform: translate3d(0, 0.9em, 0); }
+.js:not(.failed) .band-fill .mq-track sup { transform: translate3d(0, 0.6em, 0); font-size: max(11px, 0.16em); }
+
+/* a chapter: its title on the paper (its index row, the lines of caps on the grid, the chapter's number drawn in
+   outline behind), then its colour domes up carrying its words, and lifts away again */
+.js:not(.failed) .s-chapter .title { position: relative; height: 100vh; padding: var(--top-band) var(--gut) 0; display: block; }
+.js:not(.failed) .s-chapter .title .ix { margin-bottom: 26px; }
+.js:not(.failed) .s-chapter .title .caps { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; margin: 0; font-size: var(--ts, var(--cap-size)); line-height: 0.9; }
+.js:not(.failed) .s-chapter .caps .cl { margin: -0.3em 0; }
+.js:not(.failed) .s-chapter .title .cl { width: max-content; white-space: nowrap; }
+.js:not(.failed) .c-red .title, .js:not(.failed) .c-azure .title { --ts: min(15vw, calc((83.33vw - 98px) / 4.95), calc(37vh - 74px)); }
+.js:not(.failed) .c-red .title .cl:nth-child(2), .js:not(.failed) .c-azure .title .cl:nth-child(2) { margin-left: calc(2 * var(--step)); }
+.js:not(.failed) .c-red .title .cl:nth-child(3), .js:not(.failed) .c-azure .title .cl:nth-child(3) { margin-left: calc(6 * var(--step)); }
+.js:not(.failed) .c-amber .title { --ts: min(16.4vw, calc((100vw - 2 * var(--gut)) / 5.62), calc(42vh - 60px)); }
+.js:not(.failed) .c-amber .title .cl:nth-child(2) { margin-left: auto; margin-right: 0; }
+.js:not(.failed) .c-paper .title { --ts: min(17vw, calc((100vw - 2 * var(--gut)) / 3.55), calc(42vh - 60px)); }
+.js:not(.failed) .c-paper .title .cl:nth-child(2) { margin-left: auto; }
+.js:not(.failed) .s-chapter .caps .cl > span { transform: translate3d(0, 142%, 0); transition: transform 0.5s cubic-bezier(0.55, 0, 0.8, 0.2); }
+.js:not(.failed) .s-chapter .caps.is-in .cl > span, .js:not(.failed) .join.is-in .caps .cl > span { transform: none; transition: transform 1.3s var(--expo) calc(var(--i, 0) * 0.09s); }
+/* the chapter's number: Anton in a hairline, low in contrast, behind the caps and slower than them */
+.js:not(.failed) .site .numeral { display: block; position: absolute; z-index: 0; right: var(--gut); top: calc(var(--top-band) + 44px); font: 400 var(--ns, 31vw)/0.84 var(--caps); letter-spacing: -0.01em; color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--s-ink) 62%, transparent); pointer-events: none; will-change: transform; opacity: 0; transition: opacity 0.5s ease; }
+.js:not(.failed) .numeral.is-in { opacity: 1; transition: opacity 1.6s ease 0.3s; }
+.js:not(.failed) .c-red .numeral { --ns: min(30vw, 62vh); }
+.js:not(.failed) .c-amber .numeral { --ns: min(27vw, 46vh); top: auto; bottom: 2vh; right: auto; left: var(--gut); }
+.js:not(.failed) .c-azure .numeral { --ns: min(34vw, 64vh); }
+.js:not(.failed) .c-paper .numeral { --ns: min(28vw, 54vh); }
+
+.js:not(.failed) .field { position: relative; --dome: 46vh; }
+.js:not(.failed) .field > .dome { position: absolute; inset: 0; background: var(--c); pointer-events: none;
+  -webkit-mask: radial-gradient(64% var(--dome) at 50% var(--dome), #000 99.4%, transparent 100%) top / 100% var(--dome) no-repeat,
+                linear-gradient(#000, #000) center / 100% calc(100% - 2 * var(--dome) + 2px) no-repeat,
+                radial-gradient(64% var(--dome) at 50% 100%, transparent 99.4%, #000 100%) bottom / 100% var(--dome) no-repeat;
+          mask: radial-gradient(64% var(--dome) at 50% var(--dome), #000 99.4%, transparent 100%) top / 100% var(--dome) no-repeat,
+                linear-gradient(#000, #000) center / 100% calc(100% - 2 * var(--dome) + 2px) no-repeat,
+                radial-gradient(64% var(--dome) at 50% 100%, transparent 99.4%, #000 100%) bottom / 100% var(--dome) no-repeat; }
+.c-red { --c: var(--s-red); } .c-amber { --c: var(--s-amber); } .c-azure { --c: var(--s-azure); } .c-ink { --c: var(--s-ink); }
+.js:not(.failed) .field-pin { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 0 var(--gut); display: grid; align-content: center; }
+.js:not(.failed) .field-pin > .ix { position: absolute; left: var(--gut); right: var(--gut); top: var(--top-band); }
+.js:not(.failed) .c-red .field { height: 420vh; } .js:not(.failed) .c-amber .field { height: 340vh; }
+.js:not(.failed) .c-azure .field { height: 500vh; } .js:not(.failed) .c-ink .field { height: 300vh; }
+.js:not(.failed) .c-red .field-pin, .js:not(.failed) .c-amber .field-pin, .js:not(.failed) .c-azure .field-pin { color: var(--s-ink); }
+.js:not(.failed) .c-ink .field-pin { color: var(--s-paper); }
+/* each colour's heading again in outline, running across its foot (aria-hidden); the scroll's speed carries it on */
+.js:not(.failed) .field-pin > .mq { display: block; position: absolute; z-index: 1; left: 0; right: 0; bottom: 74px; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.5s ease; }
+.js:not(.failed) .field-pin > .mq.is-on { opacity: 1; transition: opacity 1.2s ease 0.3s; }
+.js:not(.failed) .c-ink .mq-track > span { -webkit-text-stroke-color: color-mix(in srgb, var(--s-paper) 36%, transparent); }
+
+/* science: one sentence at a time, in the same place; the index row counts them and its hairline fills */
+.js:not(.failed) .one-by-one { position: relative; max-width: 13.2em; font-size: clamp(32px, 4.1vw, 66px); line-height: 1.12; letter-spacing: -0.014em; min-height: 5.6em; margin-top: -4vh; }
+.js:not(.failed) .one-by-one .sn { position: absolute; left: 0; top: 0; display: block; opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity 0.7s ease, transform 0.9s var(--expo); }
+.js:not(.failed) .one-by-one .sn.is-on { opacity: 1; transform: none; }
+.js:not(.failed) .one-by-one .sn.is-past { opacity: 0; transform: translate3d(0, -24px, 0); }
+
+/* everyone: the lead-in large at the top left under its numeral, its words at the foot right; the second takes the
+   first one's place */
+.js:not(.failed) .pair { align-content: stretch; }
+.js:not(.failed) .pair p { position: absolute; inset: calc(var(--top-band) + 64px) var(--gut) 200px; display: grid; grid-template-rows: auto auto 1fr; opacity: 0; transition: opacity 0.6s ease; max-width: none; }
+.js:not(.failed) .pair p.is-on { opacity: 1; }
+.js:not(.failed) .site .pair .pk { display: block; margin-bottom: 14px; font: 500 12px/18px var(--tag); letter-spacing: 0.16em; }
+.js:not(.failed) .pair em { display: block; max-width: 11.6em; font-size: clamp(38px, 5.3vw, 86px); line-height: 1.04; letter-spacing: -0.018em; }
+.js:not(.failed) .pair p { font-size: clamp(20px, 1.7vw, 27px); line-height: 1.45; }
+.js:not(.failed) .pair p .rest { align-self: end; justify-self: end; width: calc(5 * var(--step) - var(--gap)); max-width: 21em; }
+
+/* foundations: its three paragraphs one at a time, each in its share of the field, the lead-in at its head (the
+   site's own layout: once its world is drawn live in 3D the paragraphs are its placards, see "foundations from the
+   inside" below) */
+.js:not(.failed) .stack { display: block; padding-top: 150px; padding-bottom: 200px; }
+.js:not(.failed) .stack-text { position: relative; min-height: 15.5em; }
+.js:not(.failed) .stack-text p { position: absolute; left: 0; top: 0; font-size: clamp(18px, 1.45vw, 23px); line-height: 1.45; }
+.js:not(.failed) .stack-text em { display: block; margin-bottom: 16px; font-size: clamp(28px, 2.7vw, 42px); line-height: 1.06; }
+
+/* learning: on the paper, the lead-ins hang large in the margin, and the three points of its safety paragraph are
+   numbered there in display caps */
+.js:not(.failed) .hang { padding: 6vh var(--gut) 34vh; display: grid; row-gap: 16vh; }
+.js:not(.failed) .hang p { max-width: none; width: calc(5.7 * var(--step) - var(--gap)); margin-left: calc(4 * var(--step)); position: relative; opacity: 0; transform: translate3d(0, 36px, 0); transition: opacity 0.5s ease, transform 0.6s ease; }
+.js:not(.failed) .hang p.is-in { opacity: 1; transform: none; transition: opacity 1s ease, transform 1.3s var(--expo); }
+.js:not(.failed) .hang em { position: absolute; right: calc(100% + var(--gap) + 0.5 * var(--step)); top: -0.08em; width: calc(3.5 * var(--step) - var(--gap)); text-align: right; font-size: clamp(24px, 2.5vw, 40px); line-height: 1.12; letter-spacing: -0.012em; }
+.js:not(.failed) .nums { display: block; margin: 0.9em 0; }
+.js:not(.failed) .nm { display: block; position: relative; padding: 0.35em 0; }
+.js:not(.failed) .nm + .nm { border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.js:not(.failed) .nm .num { position: absolute; right: calc(100% + var(--gap) + 0.5 * var(--step)); top: 0.9em; font: 500 13px/1 var(--tag); letter-spacing: 0.14em; }      /* (the same small counter as the lists') */
+
+/* join: JOIN US across the field, its words on the grid, and the open roles as one large link */
+.js:not(.failed) .join { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-content: center; row-gap: 0; padding-top: 40px; }
+.js:not(.failed) .join .caps { display: flex; flex-direction: column; align-items: flex-start; grid-column: 1 / -1; grid-row: 1; margin: 0 0 4vh; font-size: min(24vw, 44vh); line-height: 0.9; }
+.js:not(.failed) .join .caps .cl { width: max-content; }
+.js:not(.failed) .join p { grid-row: 2; grid-column: 1 / 6; max-width: 30em; font-size: clamp(18px, 1.45vw, 23px); line-height: 1.45; opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 0.4s ease, transform 0.5s ease; }
+.js:not(.failed) .join p + p { grid-column: 7 / 12; }
+.js:not(.failed) .join .roles { grid-row: 3; grid-column: 7 / 13; }
+.js:not(.failed) .join:focus-within p { opacity: 1; transform: none; }      /* (a link reached by the Tab key shows its words at once) */
+.js:not(.failed) .join.is-in p { opacity: 1; transform: none; transition: opacity 1s ease 0.35s, transform 1.3s var(--expo) 0.35s; }
+.js:not(.failed) .join.is-in p + p { transition-delay: 0.45s; }
+.js:not(.failed) .join.is-in .roles { transition-delay: 0.6s; }
+.js:not(.failed) .big-link { position: relative; display: inline-flex; align-items: center; column-gap: 0.22em; margin-top: 3.2vh; padding-bottom: 0.08em; font: 400 clamp(40px, 5.6vw, 92px)/1.08 var(--caps); text-transform: uppercase; letter-spacing: 0.004em; text-decoration: none; }
+.js:not(.failed) .big-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; transform-origin: 100% 50%; transition: transform 0.7s var(--expo); }
+.js:not(.failed) .site .bl-arrow { display: block; width: 0.62em; height: 0.62em; transition: transform 0.7s var(--expo); }
+.js:not(.failed) .big-link:hover .bl-arrow, .js:not(.failed) .big-link:focus-visible .bl-arrow { transform: translate3d(0.12em, -0.12em, 0); }
+.js:not(.failed) .big-link:hover::after, .js:not(.failed) .big-link:focus-visible::after { animation: rule-run 0.9s var(--expo); }      /* (under the pointer its rule is drawn again from the left) */
+@keyframes rule-run { from { transform: scaleX(0); transform-origin: 0 50%; } to { transform: scaleX(1); transform-origin: 0 50%; } }
+.js:not(.failed) .s-out { display: block; height: 90vh; }      /* (paper enough for the page's words to come back up unhurried) */
+
+/* The foot's notice, again, over the site and in the very same place (a copy of the foot in a box the size of the
+   pinned scene): the original lies under the site's colours. In ink over the colours, in paper over the ink. */
+.site-foot { position: fixed; inset: 0 0 auto; height: 100vh; height: 100svh; z-index: 4; display: none; pointer-events: none; }      /* (the bar's own height, so its notice stands exactly where the bar's did) */
+.js.in-site:not(.failed) .site-foot { display: block; }
+.js.in-site:not(.failed) .pin .foot { visibility: hidden; }
+.site-foot .foot { transition: color 0.3s ease; }
+.site-foot .foot * { animation: none !important; }
+.site-foot .now { visibility: hidden; }
+/* Over the paper the notice stands on a slip of the page's paper, so the page's words never run through it (in a
+   narrow window the screen's "17B active parameters" lies right there); over a colour it needs none. */
+/* inside the screen the notice always stands on its own slip of paper, in ink, whatever colour runs under it */
+html.js.inside:not(.failed) .pin .foot:not(.shade) .note { background: var(--gl-paper, rgb(239, 236, 229)); }
+html.js.in-site:not(.failed) .site-foot .note { background: var(--foot-bg, var(--gl-paper, rgb(239, 236, 229))); color: var(--foot-fg, var(--s-ink)); justify-self: start; width: max-content; max-width: 100%; }
+html.js.in-site:not(.failed) .site-foot .note > span + span { color: color-mix(in srgb, currentColor var(--foot-dim, 66%), transparent); }      /* (whole ink on a colour, for its contrast) */
+.site-foot .note { transition: background-color 0.2s ease; }
+html.js.on-ink:not(.failed) .nav { --ink: rgb(246, 243, 236); --paper: rgb(22, 19, 15); color: rgb(246, 243, 236); mix-blend-mode: normal; }
+
+/* paper veils at the window's top and foot (over the paper only): words passing under the navigation and the notice fade out */
+.js:not(.failed) .site-veil { position: fixed; left: 0; right: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; }
+.js:not(.failed) .veil-top-el { top: 0; height: 100px; background: linear-gradient(var(--gl-paper, rgb(239, 236, 229)) 58%, transparent); }      /* (short and firm: a word is gone under the bar, never smeared grey) */
+.js:not(.failed) .veil-foot-el { bottom: 0; height: 84px; background: linear-gradient(to top, var(--gl-paper, rgb(239, 236, 229)) 50%, transparent); }
+html.js.veil-top:not(.failed) .veil-top-el, html.js.veil-foot:not(.failed) .veil-foot-el { opacity: 1; }
+
+/* Layers inside the site: the colour domes, then the visuals' canvas (visuals.js, z-index 1), then the words (2). */
+.js:not(.failed) .site .pin-box, .js:not(.failed) .site .field-pin, .js:not(.failed) .site .title, .js:not(.failed) .site .s-gaps .soak, .js:not(.failed) .site .hang { position: relative; z-index: 2; }
+.js:not(.failed) .site .pin-box, .js:not(.failed) .site .field-pin { position: sticky; }
+
+/* the menu's credits: the photographs' makers under the notice */
+.menu-foot { flex-wrap: wrap; row-gap: 2px; }
+.menu-credit { order: 3; flex-basis: 100%; }
+@media (max-width: 760px) { .menu-credit { font-size: 11.5px; line-height: 15px; } }
+@media (max-width: 760px) and (max-height: 800px) { .menu-credit { display: none; } }      /* (a short phone has no room for it under the notice; there each photograph shown names its maker in its caption) */
+
+/* the scroll bar would jump at every lap of the loop: the page scrolls without one */
+html.js:not(.failed) { scrollbar-width: none; }
+html.js:not(.failed)::-webkit-scrollbar { display: none; }
+
+/* ---------- a narrow window: one column, the same index, fewer cards ---------- */
+@media (max-width: 760px) {
+  :root { --statement: clamp(22px, 6.2vw, 30px); --gap: 12px; --top-band: 84px; }
+  .js:not(.failed) .site .ix { column-gap: 10px; font-size: 10px; letter-spacing: 0.14em; }
+  .js:not(.failed) .wordmark-big { top: 15vh; white-space: normal; }
+  .js:not(.failed) .wm-line { display: block; }
+  .js:not(.failed) .wm-line + .wm-line { margin-left: 0; }
+  .js:not(.failed) .veil-top-el { height: 96px; background: linear-gradient(var(--gl-paper, rgb(239, 236, 229)) 62%, transparent); }
+  .js:not(.failed) .s-hero .ix-hero { top: 40vh; }
+  .js:not(.failed) .s-hero .statement { left: var(--gut); right: var(--gut); top: calc(40vh + 40px); width: auto; max-width: none; }
+  .js:not(.failed) .site .cue { display: none; }
+  .js:not(.failed) .site .s-gaps { padding: 30vh var(--gut) 26vh; }
+  .js:not(.failed) .site .s-gaps .soak { margin-left: 0; width: auto; font-size: clamp(24px, 6.6vw, 32px); }
+  .js:not(.failed) .s-who .who { top: 130px; bottom: auto; margin: 0; width: auto; right: var(--gut); max-width: none; }
+  .js:not(.failed) .site .deck-n { display: none; }
+  .js:not(.failed) .band-row .mq-track > span { font-size: 24vw; }
+  .js:not(.failed) .band-row.band-fill .mq-track > span { font-size: 13vw; }
+  .js:not(.failed) .c-red .title, .js:not(.failed) .c-azure .title { --ts: calc((100vw - 2 * var(--gut)) / 4.96); }
+  .js:not(.failed) .c-red .title .cl:nth-child(2), .js:not(.failed) .c-azure .title .cl:nth-child(2) { margin-left: 0; }
+  .js:not(.failed) .c-red .title .cl:nth-child(3), .js:not(.failed) .c-azure .title .cl:nth-child(3) { margin-left: auto; }
+  .js:not(.failed) .c-amber .title { --ts: calc((100vw - 2 * var(--gut)) / 5.6); }
+  .js:not(.failed) .c-paper .title { --ts: calc((100vw - 2 * var(--gut)) / 3.52); }
+  .js:not(.failed) .site .numeral { --ns: 46vw; top: auto; bottom: 6vh; right: var(--gut); left: auto; }
+  .js:not(.failed) .c-amber .numeral { --ns: 46vw; left: auto; right: var(--gut); }
+  .js:not(.failed) .field-pin > .mq { bottom: 64px; }
+  .js:not(.failed) .mq-track > span { font-size: 15vw; }
+  .js:not(.failed) .one-by-one { margin-top: -6vh; }
+  .js:not(.failed) .pair p { inset: calc(var(--top-band) + 40px) var(--gut) 150px; }
+  .js:not(.failed) .pair em { max-width: none; }
+  .js:not(.failed) .pair p .rest { width: auto; justify-self: start; }
+  .js:not(.failed) .stack { padding-top: 60px; padding-bottom: 120px; }
+  .js:not(.failed) .hang { row-gap: 10vh; }
+  .js:not(.failed) .hang p { width: auto; margin-left: 0; }
+  .js:not(.failed) .hang em { position: static; display: block; width: auto; text-align: left; margin-bottom: 0.4em; font-size: clamp(24px, 6.4vw, 30px); }
+  .js:not(.failed) .nm { padding-left: 2.4em; }
+  .js:not(.failed) .nm .num { right: auto; left: 0; top: 0.95em; }
+  .js:not(.failed) .join { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
+  .js:not(.failed) .join .caps { font-size: 30vw; margin-bottom: 3vh; }
+  .js:not(.failed) .join p, .js:not(.failed) .join p + p, .js:not(.failed) .join .roles { grid-column: 1; grid-row: auto; margin-top: 1.4vh; }
+  .js:not(.failed) .card { min-width: 200px; gap: 8px; padding: 16px 18px 15px; }
+  .js:not(.failed) .card b { font-size: 24px; }
+  .js:not(.failed) .card i { font-size: 10px; }
+  html.js.in-site:not(.failed) .site-foot .note { padding: 6px 9px 7px; margin: -6px -9px -7px; }      /* (its slip, where the bar's own notice has none) */
+}
+@media (prefers-reduced-motion: reduce) {
+  .js:not(.failed) .site * { transition: none !important; }
+  .js:not(.failed) .cue > i > i { animation: none; transform: none; }
+}
+
+/* a short phone: Join's words and its link all stand above the notice */
+@media (max-width: 760px) and (max-height: 600px) {
+  .js:not(.failed) .join .caps { font-size: 24vw; }
+  .js:not(.failed) .join p { font-size: 16px; line-height: 1.4; }
+  .js:not(.failed) .wordmark-big { top: 12vh; }      /* (and the hero's index row clear of the wordmark's second line) */
+  .js:not(.failed) .s-hero .ix-hero { top: 42vh; }
+  .js:not(.failed) .s-hero .statement { top: calc(42vh + 32px); }
+}
+
+/* the critic's pass: one device each, nothing over the band, the hero's name in the titles' face */
+.js:not(.failed) .field-pin > .mq { display: none; }      /* (the running heading belongs to the band alone) */
+.js:not(.failed) .ix-hero .ix-end { visibility: hidden; }      /* (the name is said by the wordmark above it) */
+.nav > .wordmark { transition: opacity 0.45s ease; }
+html.js.hero-on:not(.failed) .nav > .wordmark:not(:focus-visible) { opacity: 0; }
+.js:not(.failed) .card > * { transition: opacity 0.35s ease; }
+.js:not(.failed) .card.is-back > * { opacity: 0; }      /* (only the front card's words show) */
+.js:not(.failed) .site .pair .pk { text-transform: uppercase; }      /* (one case for the numerals, as in the index) */
+
+/* a short, wide window: the hero's photograph and its caption end above the notice */
+@media (min-width: 761px) and (max-height: 820px) {
+}
+
+/* the calm pass: nothing that is only decoration */
+.js:not(.failed) .site .numeral { display: none; }      /* (the ghost numerals behind the titles) */
+.js:not(.failed) .deck-n .dn-k, .js:not(.failed) .deck-n .dn-key { display: none; }
+.js:not(.failed) .field-pin .ix-end { visibility: hidden; }      /* (one count per chapter, in its title's row) */
+.js:not(.failed) .site .s-band { display: none; }      /* (the running headings read as a template: the titles say it once, and better) */
+
+/* the chapters' paragraphs rise line by line (site.js puts each word in a box and numbers its line): out, quickly
+   and all together; in, each line a beat after the one above, on the long expo curve */
+.js:not(.failed) .split { opacity: 1 !important; transform: none !important; }
+.js:not(.failed) .split .w { display: inline-block; opacity: 0; transform: translate3d(0, 0.62em, 0); transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.55, 0, 0.8, 0.2); }
+.js:not(.failed) .split .w.num, .js:not(.failed) .split .w.pk { display: block; }
+.js:not(.failed) :is(.split.is-on, .split.is-in, .is-in > .split) .w { opacity: 1; transform: none; transition: opacity 0.9s ease calc(var(--i, 0) * 0.075s), transform 1.25s var(--expo) calc(var(--i, 0) * 0.075s); }
+.js:not(.failed) .split.is-past .w { opacity: 0; transform: translate3d(0, -0.4em, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .js:not(.failed) .split .w { transform: none !important; }
+}
+
+/* the chapters' titles rise letter by letter out of their lines' masks, turning upright as they come (site.js puts
+   each letter in a box and counts it); the lines follow one another, the letters ripple along each */
+.js:not(.failed) .s-chapter .caps .cl > span { transform: none !important; white-space: nowrap; }
+.js:not(.failed) .s-chapter .caps .cl .c { display: inline-block; transform: translate3d(0, 150%, 0) rotate(7deg); transform-origin: 0 100%; transition: transform 0.45s cubic-bezier(0.55, 0, 0.8, 0.2); }
+.js:not(.failed) :is(.s-chapter .caps.is-in, .join.is-in .caps) .cl .c { transform: none; transition: transform 1.3s var(--expo) calc(var(--i, 0) * 0.12s + var(--c, 0) * 0.026s); }
+
+/* ---------- the faces: Instrument Serif for the titles, the name and the long statements (its italic for the
+   lead-ins), Geist for reading, Geist Mono for the labels ---------- */
+.site .caps, .site .wordmark-big { text-transform: none; letter-spacing: -0.025em; }
+.site .statement, .site .soak, .site .who, .js:not(.failed) .one-by-one .sn { font-family: var(--display); letter-spacing: -0.012em; }
+.site em { font-family: var(--display); font-style: italic; letter-spacing: -0.005em; }
+.js:not(.failed) .big-link, .js:not(.failed) .big-link * { text-transform: none; }
+
+/* ---------- each chapter's title arrives its own way (Science's letters rise and turn upright, as set above) ---------- */
+.js:not(.failed) .c-amber .caps .cl .c { transform: translate3d(0, 28%, 0); opacity: 0; filter: blur(16px); transition: transform 0.4s ease, opacity 0.3s ease, filter 0.3s ease; }
+.js:not(.failed) .c-amber .caps.is-in .cl .c { transform: none; opacity: 1; filter: blur(0); transition: transform 1.5s var(--expo) calc(var(--i, 0) * 0.14s + var(--c, 0) * 0.035s), opacity 1.1s ease calc(var(--i, 0) * 0.14s + var(--c, 0) * 0.035s), filter 1.3s var(--expo) calc(var(--i, 0) * 0.14s + var(--c, 0) * 0.035s); }
+.js:not(.failed) .c-azure .caps .cl .c { transform: translate3d(0, -150%, 0) rotate(-6deg); transform-origin: 100% 0; }
+.js:not(.failed) .c-azure .caps.is-in .cl .c { transform: none; transition: transform 1.35s var(--expo) calc(var(--i, 0) * 0.12s + (14 - var(--c, 0)) * 0.022s); }
+.js:not(.failed) .c-paper .caps .cl .c { transform: translate3d(-0.6em, 0, 0) skewX(-16deg); opacity: 0; transition: transform 0.4s ease, opacity 0.3s ease; }
+.js:not(.failed) .c-paper .caps.is-in .cl .c { transform: none; opacity: 1; transition: transform 1.4s var(--expo) calc(var(--i, 0) * 0.16s + var(--c, 0) * 0.03s), opacity 0.9s ease calc(var(--i, 0) * 0.16s + var(--c, 0) * 0.03s); }
+.js:not(.failed) .c-ink .caps .cl .c { transform: translate3d(0, 150%, 0) scaleY(2.2); transform-origin: 50% 100%; }
+.js:not(.failed) .c-ink .join.is-in .caps .cl .c, .js:not(.failed) .c-ink .caps.is-in .cl .c { transform: none; transition: transform 1.5s var(--expo) calc(var(--i, 0) * 0.1s + var(--c, 0) * 0.05s); }
+@media (prefers-reduced-motion: reduce) {
+  .js:not(.failed) .s-chapter .caps .cl .c { transform: none !important; filter: none !important; opacity: 1 !important; }
+}
+
+/* ---------- between the mission and the chapters: the ink (a photograph where it cannot be drawn), the whole window, held ---------- */
+.site .s-zoom, .site .split-media { display: none; }
+.js:not(.failed) .site .s-zoom { display: block; position: relative; height: 240vh; }
+.js:not(.failed) .zoom-pin { position: sticky; top: 0; z-index: 2; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+.js:not(.failed) .zoom-frame { width: 100vw; height: 100vh; height: 100svh; overflow: hidden; background: #e9e4da; }
+.js:not(.failed) .zoom-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--zi, 1.4)); will-change: transform; }
+.js:not(.failed) .zoom-cap { position: absolute; right: var(--gut); bottom: 30px; text-align: right; font: 500 11px/16px var(--tag); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(22, 19, 15, 0.8); opacity: var(--zc, 0); }      /* (in the corner the notice leaves free, across from it) */
+@media (max-width: 760px) { .js:not(.failed) .zoom-cap { bottom: 92px; } }      /* (a narrow window's notice runs across its foot: the caption stands above it) */
+
+/* ---------- everyone: the words on the left, the colour's photographs filling the right half, one wiping up over the other ---------- */
+.js:not(.failed) .c-amber .pair p { right: calc(44vw + var(--gut)); }
+.js:not(.failed) .c-amber .pair p .rest { justify-self: start; width: auto; max-width: 26em; }
+@media (max-width: 760px) {
+  .js:not(.failed) .c-amber .pair p { right: var(--gut); }
+}
+
+/* ---------- the second critic's pass ---------- */
+.js:not(.failed) .c-amber .field, .js:not(.failed) .c-azure .field { --dome: 0px; }      /* (one dome, for Science and Join: amber's photograph and the blue's cards carry their own arrivals) */
+.js:not(.failed) .zoom-frame { background: var(--gl-paper, #f0ece4); }
+.js:not(.failed) .zoom-frame img { mix-blend-mode: multiply; }      /* (the studio's cold white turns to the page's own paper) */
+
+/* ---------- depth: every reveal in three dimensions, and the pointer moving the layers apart ---------- */
+/* the hero's name: each letter stands up out of its slot */
+.js:not(.failed) .wm-line .ch > i { transform: perspective(700px) translate3d(0, 38%, 0) rotateX(-96deg); transform-origin: 50% 100%; }
+/* the hero's statement: each line tips up toward the reader */
+.js:not(.failed) .statement .ln2 > span { transform: perspective(900px) translate3d(0, 90%, 0) rotateX(-58deg); transform-origin: 50% 100%; }
+/* the chapters' paragraphs: each word tips up, line after line (posed in depth only while its chapter is near) */
+.js:not(.failed) .split .w { transform: translate(0, 0.45em); transform-origin: 50% 100%; }
+.js:not(.failed) .near .one-by-one .split .w { transform: perspective(520px) translate3d(0, 0.45em, 0) rotateX(-80deg); }      /* (only Science's sentences wait tipped back: a word posed in 3D is a layer of its own, and the rest wait flat) */
+.js:not(.failed) .near .split.is-past .w { transform: perspective(520px) translate3d(0, -0.3em, 0) rotateX(64deg); transform-origin: 50% 0; }
+.js:not(.failed) :is(.split.is-on, .split.is-in, .is-in > .split) .w.w { transform: none; opacity: 1; }
+/* the titles, each chapter its own way, all in depth (far away, hidden plainly) */
+.js:not(.failed) .s-chapter .caps .cl .c, .js:not(.failed) .c-amber .caps .cl .c, .js:not(.failed) .c-azure .caps .cl .c, .js:not(.failed) .c-paper .caps .cl .c, .js:not(.failed) .c-ink .caps .cl .c { transform: translate(0, 112%); filter: none; }
+.js:not(.failed) .s-chapter.near .caps .cl .c { transform: perspective(640px) translate3d(0, 30%, 0) rotateX(-98deg); transform-origin: 50% 100%; }      /* Science: stands up from lying flat */
+.js:not(.failed) .c-amber.near .caps .cl .c { transform: perspective(520px) translate3d(0, 4%, -900px); opacity: 0; filter: blur(10px); transform-origin: 50% 50%; }      /* Everyone: comes in from far away */
+.js:not(.failed) .c-azure.near .caps .cl .c { transform: perspective(700px) translate3d(0, 112%, 0) rotateX(-38deg); transform-origin: 50% 100%; }      /* Foundations: each letter rises up into its place in turn, as bricks are laid (always upright and readable on the way) */
+.js:not(.failed) .c-paper.near .caps .cl .c { transform: perspective(600px) translate3d(0, -18%, 0) rotateX(104deg); transform-origin: 50% 0; opacity: 0; }      /* Learning: falls forward into place */
+.js:not(.failed) .c-ink.near .caps .cl .c { transform: perspective(480px) translate3d(0, 40%, -520px) rotateX(-72deg); transform-origin: 50% 100%; }      /* Join: rises up out of the dark */
+.js:not(.failed) .s-chapter .caps.is-in .cl .c.c, .js:not(.failed) .join.is-in .caps .cl .c.c { transform: none; opacity: 1; filter: none; }
+/* the layers part with the pointer: titles a little, photographs more (the drops more still, in visuals.js) */
+/* (LAG: site.js sets these on the few elements below, not inherited, so a pointer move restyles those alone) */
+@property --mx { syntax: '*'; inherits: false; }
+@property --my { syntax: '*'; inherits: false; }
+.js:not(.failed) .s-chapter .title .caps { translate: calc(var(--mx, 0) * -12px) calc(var(--my, 0) * -8px); }
+.js:not(.failed) .site .statement, .js:not(.failed) .site .who, .js:not(.failed) .one-by-one, .js:not(.failed) .wordmark-big { translate: calc(var(--mx, 0) * -5px) calc(var(--my, 0) * -4px); }
+@media (prefers-reduced-motion: reduce) {
+  .js:not(.failed) .wm-line .ch > i, .js:not(.failed) .statement .ln2 > span { transform: none !important; }
+  .js:not(.failed) .s-chapter .title .caps, .js:not(.failed) .site .statement, .js:not(.failed) .site .who, .js:not(.failed) .one-by-one, .js:not(.failed) .wordmark-big { translate: none; }
+}
+.js:not(.failed) .near .hang .split:not(.near-p):not(.is-in) .w { transform: translate(0, 0.45em); }      /* (Learning's long paragraphs: only the next ones posed in depth) */
+
+/* ---------- reveals by transform only (the compositor's alone, never a repaint): a photograph rises up into its frame ---------- */
+
+/* ---------- the chapters' own places for their drops (visuals.js shapes a cluster of drops in each: FORMS) ---------- */
+.site .drop-slot { display: none; }
+.js:not(.failed) .site .drop-slot { display: block; position: absolute; z-index: 0; pointer-events: none; }
+.js:not(.failed) .c-red .drop-slot { right: calc(var(--gut) + 0.4 * var(--step)); top: calc(50% - 20vh); width: 40vh; height: 40vh; }
+.js:not(.failed) .c-amber .drop-slot { right: calc(var(--gut) + 0.3 * var(--step)); top: calc(50% - 19vh); width: 38vh; height: 38vh; }
+.js:not(.failed) .c-azure .drop-slot { right: calc(var(--gut) + 0.8 * var(--step)); top: calc(50% - 21vh); width: 30vh; height: 42vh; }
+.js:not(.failed) .hang .drop-slot { right: calc(var(--gut) + 0.2 * var(--step)); top: calc(50% - 12vh); width: 24vh; height: 24vh; }
+@media (max-width: 760px) { .js:not(.failed) .site .drop-slot { display: none; } }
+
+/* ---------- who: the projects as a reel (after carterogunsola.com's wheel): a drum in the middle of the window with a
+   face for each, its number, name, kind and place. The one in front is square to the window, in full ink; the one
+   before is above it and the next below, curving away round the drum, in a quieter ink (site.js fades each face as it
+   turns away), so they never compete with it. One button stays under the drum, for the one in front. The tiles go
+   round beside it in depth (site.js WHEEL, STEP; the drum's place and size, --wh-y and --wh-s, from measure()) ---------- */
+.js:not(.failed) .s-who .deck-n { visibility: hidden !important; }
+.js:not(.failed) .wheel { position: absolute; left: 50%; top: var(--wh-y, 50%); z-index: 3; display: block; pointer-events: none; opacity: 0; transform: translate3d(-50%, -50%, 0) scale(var(--wh-s, 1)); transition: opacity 0.6s ease; }
+.js:not(.failed) .wheel.is-in { opacity: 1; }
+.js:not(.failed) .wh-drum { display: grid; }
+.js:not(.failed) .wh-face { grid-area: 1 / 1; display: grid; justify-items: center; row-gap: 9px; backface-visibility: hidden; will-change: transform, opacity; }
+.js:not(.failed) .wh-eye { font: 500 12.5px/1.3 var(--serif); letter-spacing: 0.04em; opacity: 0.55; }
+.js:not(.failed) .wh-name { font: 600 clamp(34px, 3.1vw, 50px)/1.2 var(--serif); letter-spacing: -0.035em; white-space: nowrap; }
+.js:not(.failed) .wh-tags { display: flex; gap: 6px; justify-content: center; font: 500 11px/1.25 var(--tag); letter-spacing: 0.06em; text-transform: uppercase; }
+.js:not(.failed) .wh-pill { padding: 6px 9px 5px; border-radius: 6px; background: rgba(22, 19, 15, 0.075); white-space: nowrap; }
+.js:not(.failed) .wh-cta { position: absolute; left: 50%; top: calc(50% + var(--wh-cta, 180px)); transform: translateX(-50%); padding: 9px 15px 8px; border-radius: 8px; overflow: clip; background: var(--s-ink); color: var(--s-paper); font: 600 14px/1.3 var(--serif); text-decoration: none; white-space: nowrap; pointer-events: auto; }
+.js:not(.failed) .wh-go { display: block; }      /* (its words roll round with the drum: site.js) */
+.js:not(.failed) .wheel:not(.is-in) .wh-cta { pointer-events: none; }      /* (no link where nothing shows) */
+.js:not(.failed) .s-who .card { width: 172px; height: 172px; min-width: 0; padding: 0; gap: 0; display: grid; place-items: center; border-radius: 26px; color: var(--s-paper); background: radial-gradient(130% 100% at 28% 12%, #4a4540 0%, #1d1a16 38%, #0c0b09 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -10px 24px rgba(0, 0, 0, 0.55), 0 46px 70px -34px rgba(22, 19, 15, 0.6), 0 10px 22px -10px rgba(22, 19, 15, 0.45); }
+.js:not(.failed) .s-who .card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from 210deg, #EF402C, #FFCE52, #0387E7, #f6f3ec, #EF402C); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.7; pointer-events: none; }
+.js:not(.failed) .s-who .card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(150deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.07) 26%, transparent 44%); pointer-events: none; }
+.js:not(.failed) .s-who .card b { font: italic 400 92px/1.1 var(--display); letter-spacing: -0.02em; padding: 0 0.06em; background: linear-gradient(125deg, #EF402C 10%, #FFCE52 46%, #0387E7 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.js:not(.failed) .s-who .card i { position: absolute; left: 18px; bottom: 16px; font-size: 9px; letter-spacing: 0.16em; opacity: 0.66; }
+.js:not(.failed) .s-who .card > * { opacity: 1 !important; }
+
+/* ---------- the ink: no card and no zoom, the drop's ink blooming straight onto the page, its frame the window (ink3d.js) ---------- */
+.js:not(.failed) .site .s-zoom { height: 340vh; }
+.js:not(.failed) .zoom-frame { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+.js:not(.failed) .zoom-frame.is-bloom img { visibility: hidden; }
+.js:not(.failed) .zoom-ink { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- the hero's name in step with the scroll (site.js --wp): each letter stands up as the page's words go ---------- */
+.js:not(.failed) .wm-line .ch > i { --q: calc(1 - clamp(0, var(--wp, 0) * 1.55 - var(--li, 0) * 0.034, 1)); transform: perspective(700px) translate3d(0, calc(var(--q) * var(--q) * 40%), 0) rotateX(calc(var(--q) * var(--q) * -96deg)) !important; transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js:not(.failed) .s-who .who a { transition: none; }      /* (the name in front marked at once, never wiped in) */
+}
+
+/* ---------- who, after carterogunsola.com's middle: the reel in the middle of the window, the paragraph parted over and
+   under it (both halves centred), the tiles going round it behind its words ---------- */
+.js:not(.failed) .s-who .who { position: absolute; inset: 0; width: auto; max-width: none; height: auto; margin: 0; pointer-events: none; font-size: clamp(24px, min(2.2vw, 4.1vh), 38px); line-height: 1.17; text-align: center; }
+.js:not(.failed) .s-who .who-a, .js:not(.failed) .s-who .who-b { position: absolute; left: 50%; display: block; width: min(24em, calc(100vw - 2 * var(--gut))); transform: translateX(-50%); pointer-events: auto; }
+.js:not(.failed) .s-who .who-a { top: calc(var(--top-band) + 44px); }
+.js:not(.failed) .s-who .who-b { bottom: 8vh; }
+.js:not(.failed) .s-who .orbit { z-index: 1; }
+.js:not(.failed) .s-who .card { width: 190px; height: 190px; }
+.js:not(.failed) .s-who .card b { font-size: 100px; }
+@media (max-width: 760px) {
+  .js:not(.failed) .s-who .who { font-size: 21px; }
+  .js:not(.failed) .s-who .who-a { top: calc(var(--top-band) + 24px); }
+  .js:not(.failed) .s-who .who-b { bottom: calc(6vh + 52px); }      /* (clear of the notice) */
+}
+
+/* ---------- the fix pass (the verified critique of the 24th) ---------- */
+/* the hero in a narrow window: its index row and statement stand under where the name ends (site.js --wm-b, the name
+   kept to 15% of the window's height); from about 560 px wide the name keeps to one line, edge to edge */
+@media (max-width: 760px) {
+  .js:not(.failed) .s-hero .ix-hero { top: calc(var(--wm-b, 40vh) + 2vh); }
+  .js:not(.failed) .s-hero .statement { top: calc(var(--wm-b, 40vh) + 2vh + 36px); }
+}
+@media (min-width: 561px) and (max-width: 760px) {
+  .js:not(.failed) .wordmark-big { white-space: nowrap; }
+  .js:not(.failed) .wm-line { display: inline; }
+  .js:not(.failed) .wm-line + .wm-line { margin-left: 0.3em; }
+}
+/* the hero's statement and its index row in step with the scroll (site.js --sp, --n), as the name is: going back up
+   they are gone before any of the page's words come back, at any speed. The cue still fades in late; it leaves at once. */
+.js:not(.failed) .statement .ln2 > span { --q: calc(1 - clamp(0, var(--sp, 0) * (1 + (var(--n, 5) - 1) * 0.15) - var(--i, 0) * 0.15, 1)); transform: perspective(900px) translate3d(0, calc(var(--q) * var(--q) * 90%), 0) rotateX(calc(var(--q) * var(--q) * -58deg)) !important; transition: none !important; }
+.js:not(.failed) .s-hero .ix-hero { opacity: var(--sp, 0); }
+.js:not(.failed) .site .cue { transition: none; }
+/* the clock line in the corner fades as the screen is entered and left, instead of blinking with the swap of the foot */
+.js:not(.failed) .pin .foot .now { transition: opacity 0.5s ease, background-color 0.6s ease; }
+html.js.inside:not(.failed) .pin .foot .now { opacity: 0; }
+/* a wide window at night: the foot's dark copy, cut to the screen's white page where it passes under the notice (main.js) */
+@media (min-width: 761px) { html.js.live:not(.failed):not(.shot) .foot.shade { display: flex; } }
+/* the index rows' hairlines run on to the margin: a label that is not shown takes no room */
+.js:not(.failed) .ix-hero .ix-end, .js:not(.failed) .field-pin .ix-end { display: none; }
+/* the notice's slip and its words change together at an edge (site.js --foot-bg) */
+.site-foot .note { transition: none; }
+/* Everyone arrives on a curved edge too, as every colour does */
+.js:not(.failed) .c-amber .field { --dome: 30vh; }
+/* a swap in Science and Everyone: the old words gone quickly, the new a beat later, never the two in one place */
+.js:not(.failed) .one-by-one .sn:not(.is-on) .w, .js:not(.failed) .c-amber .pair p:not(.is-on) :is(em, .rest) .w.w { transition: opacity 0.16s linear, transform 0.32s cubic-bezier(0.55, 0, 0.8, 0.2); }
+.js:not(.failed) .one-by-one .sn.is-on .w { transition-delay: calc(0.18s + var(--i, 0) * 0.075s); }
+/* Everyone's title comes from far away by depth alone: a blur on every letter is a repaint every frame */
+.js:not(.failed) .c-amber.near .caps .cl .c { filter: none; }
+/* the titles: each line stands up on its own once it is clear above the notice (site.js puts is-in on each line), its
+   letters rippling along it as before; never rising under the notice's slip */
+.js:not(.failed) .s-chapter .caps .cl.is-in .c { transform: none; transition: transform 1.3s var(--expo) calc(var(--c, 0) * 0.026s); }
+.js:not(.failed) .c-amber .caps .cl.is-in .c { transform: none; opacity: 1; transition: transform 1.5s var(--expo) calc(var(--c, 0) * 0.035s), opacity 1.1s ease calc(var(--c, 0) * 0.035s); }
+.js:not(.failed) .c-azure .caps .cl.is-in .c { transform: none; transition: transform 1.35s var(--expo) calc((14 - var(--c, 0)) * 0.022s); }
+.js:not(.failed) .c-paper .caps .cl.is-in .c { transform: none; opacity: 1; transition: transform 1.4s var(--expo) calc(var(--c, 0) * 0.03s), opacity 0.9s ease calc(var(--c, 0) * 0.03s); }
+.js:not(.failed) .c-ink .caps .cl.is-in .c { transform: none; transition: transform 1.5s var(--expo) calc(var(--c, 0) * 0.05s); }
+.js:not(.failed) .s-chapter .caps .cl.is-in .c.c { transform: none; opacity: 1; filter: none; }
+/* the titles' masks padded past their glyphs' overhangs (Join's J, AI's A, every line's last letter), so nothing is cut;
+   and Learning's two lines apart, so the g of the one never sits on the b of the next */
+.js:not(.failed) .join .caps .cl { padding-left: 0.14em; margin-left: -0.14em; }
+.js:not(.failed) .s-chapter .title .caps .cl { padding-right: 0.06em; margin-right: -0.06em; }
+.js:not(.failed) .c-amber .title .cl:first-child { padding-left: 0.14em; margin-left: -0.14em; }
+.js:not(.failed) .c-paper .title .cl:nth-child(2) { margin-top: -0.2em; }
+/* each kind's tiles ringed in its own colour, so the seven read as three families */
+.js:not(.failed) .s-who .card.k-product::before { background: conic-gradient(from 210deg, #EF402C, #f6f3ec, #EF402C); }
+.js:not(.failed) .s-who .card.k-weights::before { background: conic-gradient(from 210deg, #FFCE52, #f6f3ec, #FFCE52); }
+.js:not(.failed) .s-who .card.k-source::before { background: conic-gradient(from 210deg, #0387E7, #f6f3ec, #0387E7); }
+/* who on a short phone: the paragraph and the reel smaller, and the reel without its button (the paragraph's links are
+   the real ones), so nothing lies over the words */
+@media (max-width: 760px) and (max-height: 580px) {
+  .js:not(.failed) .s-who .who { font-size: 18px; }
+  .js:not(.failed) .wh-face { row-gap: 6px; }
+  .js:not(.failed) .wh-name { font-size: 28px; }
+  .js:not(.failed) .wh-cta { display: none; }
+}
+/* Join: its title and words leave upward, out of their masks, as the ink lifts away (site.js is-out), and come back
+   down into place going up: never ghosts on the paper rising under them */
+.js:not(.failed) .join.is-out .caps .cl .c.c { transform: translate3d(0, -150%, 0); transition: transform 0.5s cubic-bezier(0.55, 0, 0.8, 0.2); }      /* (150%: the J's hook too clears the mask's top) */
+.js:not(.failed) .join.is-out:not(:focus-within) p { opacity: 0; transform: translate3d(0, -28px, 0); transition: opacity 0.3s ease, transform 0.5s ease; }
+.js:not(.failed) .join.is-out .split .w { opacity: 0; transform: translate3d(0, -0.4em, 0); transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.55, 0, 0.8, 0.2); }
+/* the plain page: the wheel is the scene's alone */
+.site .wheel { display: none; }
+/* forced colours: the drops are decoration, and a canvas keeps no forced palette */
+@media (forced-colors: active) {
+  .site > canvas { display: none !important; }
+  .js:not(.failed) .one-by-one .sn:not(.is-on) { visibility: hidden; }      /* (Science's sentences stand one on another in one place, the hidden ones only at opacity 0: the browser's backplates of the system's Canvas colour under their lines blanked the one being read) */
+}
+/* the foot's veil in the colour under the whole of the notice's band (site.js --veil-foot), so words going down under
+   the notice fade on a colour as on the paper instead of being cut by its slip */
+.js:not(.failed) .veil-foot-el { background: linear-gradient(to top, var(--veil-foot, var(--gl-paper, rgb(239, 236, 229))) 50%, transparent); }
+
+/* ---------- everyone in 3D (src/dive_every.js): a lacquer ball opens into a sphere of gilt shells, each a print ----------
+   The module puts its canvas (.ev-canvas, placed and sized by the module round the sphere) under the words, its
+   pointer's disc (.ev-hit) over the sphere, and measures .ev-slot, the sphere's place: a little below the lead-ins' line
+   (--ev-y under --ev-yt). Once its context is made, with the page (.ev-3d), the two paragraphs stand as columns either side of the sphere,
+   their lead-ins huge and their bodies under them, the second paragraph lower than the first by --ev-drop (px, as far as
+   the window's height allows), so the lead-ins, the sphere and the bodies stand on a diagonal rather than a mirror.
+   Every word comes in from the module's variables, functions of the scroll alone: --ev-lead (the lead-ins, the second a
+   beat after the first), --ev-b1 and --ev-b2 (each body). No piece of the shell ever reaches past 1.05 of the slot's
+   radius (the module's REACH), so the columns keep beyond that. On a phone the sphere stands above one paragraph at a time, --ev-x handing over
+   from the first to the second. The module numbers each word's line within its lead-in or its body (--el) and
+   counts them (--en). As the field lets go, the words leave before they reach the navigation (site.js --leave).
+   (These win over the pair's own rules by weight.) */
+.js:not(.failed) .field-pin.pair { --ev-d: min(58vh, 36vw); --ev-y: 55%; --ev-yt: 52%; --ev-gap: max(20px, 2vw); --ev-col: calc(50vw - var(--gut) - var(--ev-d) * 0.525 - var(--ev-gap)); }
+.js:not(.failed) .field-pin > .ev-canvas { position: absolute; z-index: 0; pointer-events: none; }
+/* the sphere's disc for the pointer (dive_every.js places it): over the sphere the cursor is a hand, held it is a
+   closed one; a finger's upward swipe still scrolls the page, a sideways one turns the sphere; nothing is selected */
+.js:not(.failed) .field-pin > .ev-hit { position: absolute; z-index: 1; border-radius: 50%; pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: default; }
+.js:not(.failed) .field-pin > .ev-hit.is-over { cursor: grab; }
+.js:not(.failed) .field-pin > .ev-hit.is-held { cursor: grabbing; }
+.js:not(.failed) .field-pin > .ev-slot { position: absolute; left: 50%; top: var(--ev-y); width: var(--ev-d); height: var(--ev-d); margin: calc(var(--ev-d) / -2) 0 0 calc(var(--ev-d) / -2); visibility: hidden; pointer-events: none; }
+.js:not(.failed) .c-amber .field-pin.pair.ev-3d > p { inset: auto; top: max(var(--top-band) + 48px, var(--ev-yt, var(--ev-y)) - var(--ev-d) / 2 - 36px); width: var(--ev-col); max-width: none; display: block; z-index: 1; transition: none; }
+.js:not(.failed) .c-amber .field-pin.pair.ev-3d > p:nth-of-type(1) { left: var(--gut); --side: 1; --lead: clamp(0, var(--ev-lead, 1) * 1.3, 1); --body: var(--ev-b1, 1); --gate: calc(1 - min(1, 2.2 * var(--leave, 0))); }
+.js:not(.failed) .c-amber .field-pin.pair.ev-3d > p:nth-of-type(2) { right: var(--gut); margin-top: var(--ev-drop, 0px); --side: -1; --lead: clamp(0, var(--ev-lead, 1) * 1.3 - 0.3, 1); --body: var(--ev-b2, 1); --gate: calc(1 - min(1, 2.2 * var(--leave, 0))); }
+.js:not(.failed) .c-amber .field-pin.pair.ev-3d.ev-3d > p .pk.w { opacity: calc(var(--lead) * var(--gate)); transform: none; transition: none; margin-bottom: 18px; }
+.js:not(.failed) .c-amber .field-pin.pair.ev-3d > p em { display: block; max-width: none; font-size: clamp(32px, min(5vw, var(--ev-col) / 5.3, 9vh), 92px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; transform: none; }
+.js:not(.failed) .c-amber .field-pin.pair.ev-3d > p .rest { display: block; width: auto; max-width: 24em; margin-top: 28px; text-wrap: pretty; font-size: clamp(14px, min(1.15vw, 2.5vh), 19px); line-height: 1.5; }
+.js:not(.failed) .c-amber .field-pin.pair.ev-3d.ev-3d > p em .w.w { --f: clamp(0, var(--lead) * (var(--en, 1) + 1) - var(--el, 0), 1); opacity: calc(var(--f) * var(--gate)); transform: translate3d(0, calc((1 - var(--f)) * 0.5em), 0); transition: none; }
+.js:not(.failed) .c-amber .field-pin.pair.ev-3d.ev-3d > p .rest .w.w { --f: clamp(0, var(--body) * (var(--en, 1) + 1) - var(--el, 0), 1); opacity: calc(var(--f) * var(--gate)); transform: translate3d(0, calc((1 - var(--f)) * 0.7em), 0); transition: none; }
+@media (max-width: 760px) {
+  .js:not(.failed) .field-pin.pair { --ev-d: min(72vw, 36vh); --ev-y: calc(var(--top-band) + 34px + var(--ev-d) * 0.525); }
+  .js:not(.failed) .c-amber .field-pin.pair.ev-3d > p { top: calc(var(--ev-y) + var(--ev-d) * 0.525 + 14px); left: var(--gut); right: var(--gut); width: auto; }
+  .js:not(.failed) .c-amber .field-pin.pair.ev-3d > p:nth-of-type(1) { --lead: var(--ev-lead, 1); --gate: clamp(0, 1 - 2 * var(--ev-x, 0), 1) * (1 - min(1, 2.2 * var(--leave, 0))); }
+  .js:not(.failed) .c-amber .field-pin.pair.ev-3d > p:nth-of-type(2) { --lead: clamp(0, 2 * var(--ev-x, 1) - 1, 1); --gate: clamp(0, (var(--ev-x, 1) - 0.5) * 1000, 1) * (1 - min(1, 2.2 * var(--leave, 0))); }
+  .js:not(.failed) .c-amber .field-pin.pair.ev-3d > p em { font-size: clamp(26px, 7.8vw, 36px); line-height: 1.06; transform: none; }
+  .js:not(.failed) .c-amber .field-pin.pair.ev-3d > p .rest { max-width: none; margin-top: 12px; font-size: 15px; line-height: 1.45; }
+}
+/* forced colours: the browser draws a backplate under every run of text, the spaces between Everyone's words too, so
+   words faded one by one left empty plates (one on the sphere's shadow) and a tight lead-in lost its descenders under
+   the next line's plate. There each paragraph shows or hides whole (its gate), its words plain, its lead-in opened up. */
+@media (forced-colors: active) {
+  .js:not(.failed) .c-amber .field-pin.pair.ev-3d > p { opacity: var(--gate, 1); }
+  .js:not(.failed) .c-amber .field-pin.pair.ev-3d.ev-3d > p :is(em, .rest) .w.w, .js:not(.failed) .c-amber .field-pin.pair.ev-3d.ev-3d > p .pk.w { opacity: 1; transform: none; }
+  .js:not(.failed) .c-amber .field-pin.pair.ev-3d > p em { line-height: 1.25; }
+}
+
+/* ---------- foundations from the inside (src/dive_found.js): the camera dives into a ball, through its surface ----------
+   The module draws into a canvas of its own, the field's first child (.df-canvas), under the words. Once it has drawn
+   its first frame it puts .df-live on the field; from then on the three paragraphs are placards, each under its card
+   while the card stands in front, in the paper's colour on the dark (the module sets on the field the front card's
+   place at rest, --df-l --df-t --df-r --df-b, and --df-dark, how much of the window is the dark world; on each
+   paragraph --df, how much it shows, and --dfx, how far its card has moved from its place, px). The lead-in comes a
+   beat before the body; nothing here runs on the clock. In the calm version (.df-calm) the words only fade. */
+.js:not(.failed) .c-azure .field { height: 550vh; }      /* (the dive world's course: four and a half windows of scroll, so each card holds still ~0.68 of a window and the move between cards takes ~0.55, eased) */
+.js:not(.failed) .field-pin.stack > .df-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.js:not(.failed) .c-azure .field-pin.stack.df-live > .ix { z-index: 1; color: color-mix(in srgb, var(--s-paper) calc(var(--df-dark, 0) * 100%), var(--s-ink)); }
+.js:not(.failed) .c-azure .field-pin.stack.df-live .stack-text { position: absolute; inset: 0; min-height: 0; z-index: 1; pointer-events: none; }
+.js:not(.failed) .c-azure .field-pin.stack.df-live .stack-text p.split { left: var(--df-l, 30%); top: calc(var(--df-b, 60%) + 30px); width: calc(var(--df-r, 70%) - var(--df-l, 30%)); max-width: 36em; color: var(--s-paper); font-size: clamp(15px, 1.12vw, 18px); line-height: 1.5; transform: translate3d(var(--dfx, 0px), 0, 0) !important; pointer-events: none; }      /* (never hidden itself: its words fade, so all three stay in the accessibility tree) */
+.js:not(.failed) .c-azure .field-pin.stack.df-live .stack-text p.split.df-on { pointer-events: auto; }
+.js:not(.failed) .c-azure .field-pin.stack.df-live .stack-text p em { margin: 0 0 14px; font-size: clamp(30px, 2.7vw, 44px); line-height: 1.08; letter-spacing: -0.012em; }
+.js:not(.failed) .c-azure .field-pin.stack.df-live .stack-text p em .w.w { --f: clamp(0, var(--df, 0) * 1.7, 1); opacity: var(--f); transform: translate(0, calc((1 - var(--f)) * 0.35em)); transition: none; }
+.js:not(.failed) .c-azure .field-pin.stack.df-live .stack-text p > .w.w { --f: clamp(0, var(--df, 0) * 1.7 - 0.7, 1); opacity: calc(var(--f) * 0.88); transform: translate(0, calc((1 - var(--f)) * 0.6em)); transition: none; }
+.js:not(.failed) .c-azure .field-pin.stack.df-live.df-calm .stack-text p .w.w { transform: none; }
+@media (max-width: 760px) {
+  .js:not(.failed) .c-azure .field-pin.stack.df-live .stack-text p.split { left: var(--gut); right: var(--gut); width: auto; top: calc(var(--df-b, 50%) + 22px); font-size: 15px; line-height: 1.45; transform: translate3d(calc(var(--dfx, 0px) * 0.35), 0, 0) !important; }      /* (a phone: the words follow their card only a little, never off the window's edge while they show) */
+  .js:not(.failed) .c-azure .field-pin.stack.df-live .stack-text p em { font-size: clamp(26px, 7.4vw, 32px); margin-bottom: 10px; }
+}
+/* forced colours: the three placards stand in one place, those not being read only at opacity 0, and the browser's
+   backplates under their lines blanked the one being read. Theirs are dropped (their words stay in the accessibility
+   tree), and the lead-in's lines open up so a line's backplate never covers the descenders above it. */
+@media (forced-colors: active) {
+  .js:not(.failed) .c-azure .field-pin.stack.df-live .stack-text p.split:not(.df-on) { forced-color-adjust: none; }
+  .js:not(.failed) .c-azure .field-pin.stack.df-live .stack-text p em { line-height: 1.25; }
+}
+/* inside Foundations' ball (site.js in-world: from the moment the ball's dark has passed the window's farthest label,
+   dive_found.js dark, until it leaves it again): the bar's name, the chapter's index labels and the notice are pale
+   on that dark, with nothing under them. No slip: there is never a box. The world keeps them clear by its own geometry
+   (the camera's eye stands above the panels' tops, so no panel rises past the horizon into the labels' band, and the
+   slab at the window's foot lies outside the lamps' pool). */
+html.js.in-world.in-site:not(.failed) .site-foot .note { background: transparent; color: var(--s-paper); }
+/* the notice over Foundations' field (site.js df-foot): no slip (nothing passes under it there, and a slip would be a box
+   on the ball); its words pale once the ball's dark is under them (df-pale), as the bar's turn when it is under theirs */
+html.js.in-site:not(.failed) .site-foot .note.df-foot { background: transparent; }
+html.js.in-site:not(.failed) .site-foot .note.df-pale { color: var(--s-paper); }
+/* a narrow window: as the field lets go, each world's ball draws itself in about its middle, in step with the scroll
+   (site.js --leave), before it can pass under the bar's name (in a wide window it goes by between the bar's words) */
+@media (max-width: 760px) {
+  .js:not(.failed) .field-pin > .ev-canvas, .js:not(.failed) .field-pin.stack > .df-canvas { transform: scale(calc(1 - var(--leave, 0))); }
+  .js:not(.failed) .field-pin.stack > .df-canvas { transform-origin: 50% 45%; }      /* (where dive_found.js stands its ball in a tall window) */
+}
+@media (max-width: 760px) and (min-aspect-ratio: 11/10) {
+  .js:not(.failed) .field-pin.stack > .df-canvas { transform-origin: 50% 48.5%; }
+}
+
+/* ---------- the divisions as a liquid (src/bleed.js, the bl- block) ----------
+   Where a chapter's colour meets the paper, the colour is a dyed liquid falling into a clear one, drawn live in one
+   canvas fixed over the window: over the fields' colours, under the visuals' balls (1) and the words (2). Once it is
+   ready, each field's flat colour is cut back to where that liquid begins (bleed.js sets --bl-top and --bl-foot on the
+   field: the domes keep their curve and their rise, a little further in), and the liquid is laid from there over the
+   edge into the paper. While it lies under the notice the notice has no slip (the liquid is not boxed) and its second
+   line is in whole ink, for its contrast; bleed.js says so with a class on the notice's own copy, never on the root. */
+.js:not(.failed) .site > .bl-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: none; }
+.site > .bl-probe { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+.js:not(.failed) .field.bl-on > .dome { top: var(--bl-top, 0px); bottom: var(--bl-foot, 0px); }
+html.js.in-site:not(.failed) .site-foot.bl-foot .note { background: transparent; }
+html.js.in-site:not(.failed) .site-foot.bl-foot .note > span + span { color: currentColor; }
+@media (forced-colors: active) { .js:not(.failed) .field.bl-on > .dome { top: 0; bottom: 0; } }
