@@ -811,9 +811,15 @@ export class Site {
     const stacked = lines.length > 1 && lines[1][0].offsetTop - lines[0][0].offsetTop > 20;      // (on a phone each word a line; from about 560 px wide the name keeps to one)
     const w = stacked ? Math.max(...lines.map(([a, b]) => span(a, b))) : span(lines[0][0], lines[lines.length - 1][1]);
     let size = 100 * (innerWidth - 2 * gut) / Math.max(1, w - 4);      // (less the last letter's tracking, 0.04 em)
-    if (narrow) size = Math.min(size, 0.15 * (this.H || innerHeight));      // (in a narrow window never so tall that it runs into the row and the statement)
+    const H = this.H || innerHeight;
+    if (narrow) size = Math.min(size, 0.15 * H);      // (in a narrow window never so tall that it runs into the row and the statement)
+    else {      // (in a wide window it runs edge to edge unless the window is so short that the row and the statement could not stand whole under it: then it is only as tall as leaves them room)
+      // (the name's box at the trial 100 px gives its height per px of type; under it come 1.5% of the window, the row's 58 px, the statement, and 6% of the window left clear at the foot)
+      const st = (this.statement && this.statement.offsetHeight) || 0.2 * H, per = Math.max(1, wm.offsetHeight / 100);
+      size = Math.min(size, Math.max(56, (0.805 * H - 58 - st) / per));
+    }
     wm.style.fontSize = size.toFixed(2) + 'px';
-    if (narrow) this.el.style.setProperty('--wm-b', (wm.offsetTop + wm.offsetHeight).toFixed(1) + 'px');      // (and they stand under where it ends: site.css)
+    this.el.style.setProperty('--wm-b', (wm.offsetTop + wm.offsetHeight).toFixed(1) + 'px');      // (and the row and the statement stand under where it ends, in any window: site.css. The name's words never lie over them.)
   }
 
   /** Each chapter's title as large as its widest line lets it be (in whatever face is set: measured, never assumed),

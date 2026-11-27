@@ -4,11 +4,11 @@
 // smooth thing. The scrolling keys glide too, briskly (Home and End keep their jump). Everything else (the scroll bar,
 // touch, a press, a link to a chapter) scrolls the page as the browser does, and the glide steps aside for it. main.js
 // steps it once a frame, before the story reads the scroll; the story's loop moves it with the page (shift()).
-const RATE = 1.05;                         // how quickly a mouse wheel's glide catches its goal while far from it (1 / seconds): one notch carries on and slows gradually (1.35 was a touch fast for him)
+const RATE = 0.95;                         // how quickly a mouse wheel's glide catches its goal while far from it (1 / seconds): one notch carries on and slows gradually (1.35 was a touch fast for him)
 const QUICK = 3.4;                         // the same for every other glide (keys, a trackpad's own momentum, a page-at-a-time wheel): they arrive briskly, as before
-const BRAKE = 200;                         // the gentle braking at the very end (px / s²): the page comes to rest on its goal in finite time, with no dead stop from speed
+const BRAKE = 180;                         // the gentle braking at the very end (px / s²): the page comes to rest on its goal in finite time, with no dead stop from speed
 const TAKE = 16;                           // how quickly a notch's push is taken up (1 / seconds): the page's speed eases up over a few frames, never jumps
-const NOTCH = 1.25;                        // a mouse wheel's notch carries the page this much further than its own delta (one notch: ~125 px over ~1.1 s, top speed ~20% below the old settings')
+const NOTCH = 1.1;                        // a mouse wheel's notch carries the page this much further than its own delta (one notch: ~110 px over ~1.15 s, top speed ~20% below the old settings')
 
 // PACE: resting places (detents). A notch or a scrolling key that reaches a resting place glides the page onto it, briskly
 // with a soft landing, and the page holds there HOLD s, scrolling doing nothing. A hard place (each project of the reel)
@@ -17,10 +17,10 @@ const NOTCH = 1.25;                        // a mouse wheel's notch carries the 
 // The places come from the layout (site.rests(), wired in main.js). Touch, the scroll bar and a trackpad's own momentum
 // have none. And two caps keep any spin or flick followable: the goal leads the page by at most LEAD windows, and the
 // page moves at most VMAX windows a second.
-const HOLD = 0.1;                          // the hold at a resting place (seconds)
-const DRATE = 4.4, DBRAKE = 600;             // a glide onto a resting place: brisk approach (1 / s), soft landing (px / s²): a reel step in ~0.8 s
+const HOLD = 0.3;                          // the hold at a resting place (seconds)
+const DRATE = 4, DBRAKE = 600;             // a glide onto a resting place: brisk approach (1 / s), soft landing (px / s²): a reel step in ~0.9 s
 const SOFT = 0.15, HARD = 0.6;             // how far short of a soft place a notch may land and still be caught; how far ahead a hard place catches one (windows)
-const LEAD = 1.0, VMAX = 1.3;              // speed caps: the goal's lead (windows) and the page's top speed (windows / s)
+const LEAD = 1.0, VMAX = 1.15;              // speed caps: the goal's lead (windows) and the page's top speed (windows / s)
 const AMAX = 4;                            // and how fast the page may gather speed (windows / s²): a glide sets off smoothly, never kicked
 
 export class Glide {

@@ -504,6 +504,12 @@ html.js.hero-on:not(.failed) .nav > .wordmark:not(:focus-visible) { opacity: 0; 
   .js:not(.failed) .s-hero .ix-hero { top: calc(var(--wm-b, 40vh) + 2vh); }
   .js:not(.failed) .s-hero .statement { top: calc(var(--wm-b, 40vh) + 2vh + 36px); }
 }
+/* ... and in a wide one too, wherever the name (fitted to the width) ends lower than their own place: a wide or a short
+   window. Where it ends above them (1440 x 900), nothing moves. The name never lies over the row or the statement. */
+@media (min-width: 761px) {
+  .js:not(.failed) .s-hero .ix-hero { top: max(43vh, calc(var(--wm-b, 0px) + 1.5vh)); }
+  .js:not(.failed) .s-hero .statement { top: calc(max(43vh, calc(var(--wm-b, 0px) + 1.5vh)) + 58px); }
+}
 @media (min-width: 561px) and (max-width: 760px) {
   .js:not(.failed) .wordmark-big { white-space: nowrap; }
   .js:not(.failed) .wm-line { display: inline; }
