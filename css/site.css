@@ -695,3 +695,9 @@ html.js.in-site:not(.failed) .site-foot.bl-foot .note > span + span { color: cur
   body::after { content: "Please turn your phone upright.\A\A An unofficial concept by Arjun Sharma.\A Not affiliated with Thinking Machines Lab."; white-space: pre-line; position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; text-align: center; padding: 24px; background: #efece5; color: #16130f; font: 400 17px/1.5 Geist, system-ui, sans-serif; }
   html.night body::after { background: #0e0d0c; color: #f1ece4; }
 }
+/* phone foot veil (26 Nov): in a narrow window the notice stands on a slip across the foot, taller than the veil's
+   whole part was, so a line going down showed beside the slip while the slip hid its start: cut text. The veil is
+   now whole to above the slip and fades above that, so every line is gone before it reaches the notice. */
+@media (max-width: 760px) {
+  .js:not(.failed) .veil-foot-el { height: 148px; background: linear-gradient(to top, var(--veil-foot, var(--gl-paper, rgb(239, 236, 229))) 56%, transparent); }
+}
